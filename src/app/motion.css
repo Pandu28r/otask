@@ -1,0 +1,27 @@
+/* Otask motion: short, no bounce, off when the user asks for reduced motion.
+   Moving a card between folders lives in motion/card-motion.ts,
+   the sliding folder tab in folder.css and motion/folder-tabs.tsx,
+   the logo loader in motion/logo-loader.tsx */
+.toast-in { animation: toast-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.panel-in { animation: panel-in 0.32s ease-out; }
+/* Arrow between two folders in the move toast. Use on a path with pathLength="1" */
+.arrow-draw { stroke-dasharray: 1 2; animation: arrow-draw 0.4s 0.14s ease-out backwards; }
+
+@keyframes toast-in { from { transform: translateY(24px); opacity: 0; } }
+@keyframes panel-in { from { transform: translateY(12px); opacity: 0; } }
+@keyframes arrow-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-in, .panel-in, .arrow-draw { animation: none; }
+}
+
+/* Logo loader: the three status colors light up in turn, To Do to Done.
+   Only opacity changes. It waits 0.3s, so a fast load shows nothing at all. */
+.logo-loader { display: flex; flex-direction: column; align-items: center; gap: 20px; animation: loader-in 0.2s 0.3s ease-out backwards; }
+.logo-loader path { opacity: 0.25; animation: loader-arc 1.5s 0.3s ease-in-out infinite; }
+.logo-loader path:nth-of-type(2) { animation-delay: 0.8s; }
+.logo-loader path:nth-of-type(3) { animation-delay: 1.3s; }
+@keyframes loader-in { from { opacity: 0; } }
+@keyframes loader-arc { 0%, 62%, 100% { opacity: 0.25; } 12%, 34% { opacity: 1; } }
+/* Reduced motion: the finished logo stands still, the text says it is loading */
+@media (prefers-reduced-motion: reduce) { .logo-loader path { opacity: 1; animation: none; } }

@@ -1,0 +1,43 @@
+:root {
+  --ink: #1C1C1A;
+  --ink-muted: #54544F;
+  --border-input: #85857E;
+  --border: #DEDEDA;
+  --background: #F4F4F2;
+  --surface: #FFFFFF;
+  --primary: #1C1C1A;
+  --primary-hover: #45453F;
+  --primary-soft: #DEDED9;
+  --primary-soft-text: #1C1C1A;
+  --status-todo: #9CCBEA;
+  --status-in-progress: #FFD84A;
+  --status-done: #8FCF9F;
+  --due-late: #C62A1C;
+  --due-today: #1C1C1A;
+  --danger: #C62A1C;
+  --danger-hover: #9A1E13;
+  --primary-soft-hover: #CBCBC5;
+  --surface-hover: #F0F0ED;
+  --mark-off: #C4C4BE;
+  --mark-off-on-dark: #7A7A74;
+  --disabled: #F9F9F7;
+  --disabled-text: #73736C;
+  --avatar-1: #3D5068;
+  --avatar-2: #6B4A35;
+  --avatar-3: #5E4566;
+  --avatar-4: #3E5A4C;
+
+  --backdrop: rgb(28 28 26 / 0.47); /* behind popups */
+  --font-sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  --radius: 8px;        /* buttons, inputs, cards */
+  --radius-panel: 12px; /* folders, panels */
+  --control-height: 44px;
+}

@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: otask
+      POSTGRES_PASSWORD: otask
+      POSTGRES_DB: otask
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # Over TCP, so it stays unhealthy until the init scripts are done
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "otask", "-d", "otask"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:

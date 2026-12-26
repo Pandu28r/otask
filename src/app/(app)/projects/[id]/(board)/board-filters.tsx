@@ -20,7 +20,7 @@ export function BoardFilters({ filter, onChange, members }: { filter: TaskFilter
     <div role="search" aria-label="Cari dan filter task" className="flex gap-2 sm:flex-wrap sm:gap-2.5">
       <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md border border-input bg-surface px-3 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink sm:max-w-105 sm:flex-[1_1_260px] sm:px-3.5">
         <Icon name="search" />
-        <input type="search" aria-label="Cari judul task" placeholder="Cari judul task…" value={filter.q ?? ''} onChange={(e) => onChange({ q: e.target.value })} className="h-10 w-full min-w-0 bg-transparent outline-none placeholder:text-muted-foreground max-sm:text-base" />
+        <input type="search" aria-label="Cari judul task" placeholder="Cari judul task…" value={filter.q ?? ''} onChange={(e) => onChange({ q: e.target.value })} className="h-10 w-full min-w-0 bg-transparent outline-none! placeholder:text-muted-foreground max-sm:text-base" />
       </label>
       <Select value={filter.status ?? ALL} onValueChange={(value) => onChange({ status: value === ALL ? undefined : (value as TaskStatus) })}>
         <SelectTrigger aria-label="Filter status" className={`${trigger} max-sm:hidden`}><SelectValue>{filter.status ? STATUS_LABEL[filter.status] : 'Semua status'}</SelectValue></SelectTrigger>

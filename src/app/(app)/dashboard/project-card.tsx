@@ -18,7 +18,7 @@ export function ProjectCard({ project, userId }: { project: ProjectSummary; user
       <div>
         <h2 className="text-lg leading-[1.35] font-extrabold break-words">
           {/* The link covers the whole card */}
-          <Link href={`/projects/${project.id}`} className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-ink">{project.name}</Link>
+          <Link href={`/projects/${project.id}`} className="outline-none! after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-ink">{project.name}</Link>
         </h2>
         {project.description && <p className="mt-0.5 truncate text-muted-foreground">{project.description}</p>}
       </div>

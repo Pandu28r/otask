@@ -32,3 +32,11 @@ Password semua akun: `otask-demo`
 | Dewi Anggraini | `dewi@contoh.id` | Member | Anggota Website Katalog UMKM |
 
 `npx prisma db seed` boleh dijalankan berulang. Akun dan dua project demo kembali ke keadaan awal, data lain tidak disentuh.
+
+## Uji otomatis
+
+```bash
+npm test
+```
+
+Ujinya langsung ke service dan PostgreSQL, memakai database terpisah `otask_test` yang dibuat bersama container. Database aplikasi tidak disentuh. Lima aturan inti yang diuji: perpindahan status, tenggat, assignee, upload, dan hak akses.

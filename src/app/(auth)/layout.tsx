@@ -14,8 +14,9 @@ const PREVIEW = [
 export default async function AuthLayout({ children }: { children: ReactNode }) {
   if (await getUser()) redirect('/dashboard');
 
+  // 572px is the height of Daftar, the taller form. Both forms start at the same place, so the tabs stay still
   return (
-    <main className="mx-auto grid min-h-dvh max-w-[1280px] content-start gap-5.5 px-3 pt-6 pb-3 lg:grid-cols-[minmax(0,1fr)_448px] lg:gap-16 lg:px-18 lg:pt-[min(240px,24vh)]">
+    <main className="mx-auto grid min-h-dvh max-w-[1280px] content-start gap-5.5 px-3 pt-6 pb-3 lg:grid-cols-[minmax(0,1fr)_448px] lg:gap-16 lg:px-18 lg:pt-[clamp(12px,calc((100dvh-572px)/2),240px)]">
       <div className="flex flex-col gap-2.5 px-1 lg:gap-7 lg:px-0">
         <div className="flex items-center gap-3 text-[26px] font-extrabold tracking-[-0.02em] lg:text-[32px]">
           <span className="lg:hidden"><LogoMark size={36} /></span>

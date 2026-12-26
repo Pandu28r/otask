@@ -18,9 +18,9 @@ import { BoardFilters } from './board-filters';
 import { NoticeBar, TaskCardView } from './task-card';
 import { useMoves, type Unsent } from './use-moves';
 
-type Props = { tasks: TaskCard[]; members: Person[]; user: Person; today: string; initialFilter: TaskFilter };
+type Props = { projectId: string; tasks: TaskCard[]; members: Person[]; user: Person; today: string; initialFilter: TaskFilter };
 
-export function Board({ tasks: serverTasks, members, user, today, initialFilter }: Props) {
+export function Board({ projectId, tasks: serverTasks, members, user, today, initialFilter }: Props) {
   const isPhone = useIsPhone();
   const [filter, setFilter] = useState(initialFilter);
   const { root, tasks, notices, unsent, move, resend, closeNotice } = useMoves({
@@ -59,7 +59,7 @@ export function Board({ tasks: serverTasks, members, user, today, initialFilter 
   }
 
   const card = (task: TaskCard) => (
-    <TaskCardView key={task.id} task={task} today={today} notice={notices[task.id]} onMove={(to) => start(task, to)} onCloseNotice={() => closeNotice(task.id)} />
+    <TaskCardView key={task.id} task={task} projectId={projectId} today={today} notice={notices[task.id]} onMove={(to) => start(task, to)} onCloseNotice={() => closeNotice(task.id)} />
   );
   const emptyColumn = <p className="px-2.5 py-5 text-center">Tidak ada task di sini.</p>;
 
@@ -145,7 +145,7 @@ function AllDone({ tasks, userId }: { tasks: TaskCard[]; userId: string }) {
 }
 
 /** Stays until every change is sent. The cards are back in their old place meanwhile. */
-function UnsentPanel({ items, onResend }: { items: Unsent[]; onResend: (item: Unsent) => void }) {
+export function UnsentPanel({ items, onResend }: { items: Unsent[]; onResend: (item: Unsent) => void }) {
   return (
     <section role="alert" className="folder sticky bottom-21 z-10 w-full self-center sm:bottom-7 sm:max-w-145" style={{ '--folder': 'var(--danger)' } as CSSProperties}>
       <div className="folder-tab min-h-9! font-bold! text-white!">{items.length} perubahan belum tersimpan</div>

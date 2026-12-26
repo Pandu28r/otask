@@ -3,24 +3,22 @@ import { Icon } from '@/components/icon';
 import { DueDate, Priority } from '@/components/task-info';
 import { Button } from '@/components/ui/button';
 import { firstName } from '@/lib/names';
+import { NEXT_STEP, PREVIOUS_STEP } from '@/lib/status';
 import type { TaskCard } from '@/services/tasks';
 import type { TaskStatus } from '@prisma/client';
+import Link from 'next/link';
 import type { Notice } from './use-moves';
 
-type Step = { label: string; to: TaskStatus };
-const NEXT: Partial<Record<TaskStatus, Step>> = { TODO: { label: 'Mulai', to: 'IN_PROGRESS' }, IN_PROGRESS: { label: 'Selesai', to: 'DONE' } };
-const BACK: Partial<Record<TaskStatus, Step>> = { IN_PROGRESS: { label: 'Batal mulai', to: 'TODO' }, DONE: { label: 'Buka lagi', to: 'IN_PROGRESS' } };
+type Props = { task: TaskCard; projectId: string; today: string; notice?: Notice; onMove: (to: TaskStatus) => void; onCloseNotice: () => void };
 
-type Props = { task: TaskCard; today: string; notice?: Notice; onMove: (to: TaskStatus) => void; onCloseNotice: () => void };
-
-export function TaskCardView({ task, today, notice, onMove, onCloseNotice }: Props) {
-  const next = NEXT[task.status];
-  const back = BACK[task.status];
+export function TaskCardView({ task, projectId, today, notice, onMove, onCloseNotice }: Props) {
+  const next = NEXT_STEP[task.status];
+  const back = PREVIOUS_STEP[task.status];
   return (
     <article data-card={task.id} className="relative rounded-md bg-surface">
       {notice && <NoticeBar notice={notice} onClose={onCloseNotice} />}
       <div className="flex flex-col gap-1.5 px-3.5 pt-3.5 pb-2.5 sm:gap-2 sm:px-4 sm:pt-4 sm:pb-3">
-        <h3 className="text-[17px] leading-[1.35] font-bold break-words sm:text-base sm:leading-[1.4]">{task.title}</h3>
+        <h3 className="text-[17px] leading-[1.35] font-bold break-words sm:text-base sm:leading-[1.4]"><Link href={`/projects/${projectId}/tasks/${task.id}`} className="underline-offset-3 hover:underline">{task.title}</Link></h3>
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-sm text-muted-foreground sm:gap-x-4">
           <DueDate date={task.dueDate} today={today} done={task.status === 'DONE'} />
           <Priority priority={task.priority} />

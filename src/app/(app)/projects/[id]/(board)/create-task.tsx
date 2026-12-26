@@ -2,6 +2,7 @@
 
 import { FieldError } from '@/components/field';
 import { FileIcon } from '@/components/file-icon';
+import { FilePicker } from '@/components/file-picker';
 import { Icon } from '@/components/icon';
 import { FolderIcon } from '@/components/status-folder';
 import { focusFirstError, TaskFields, type Person, type TaskErrors, type TaskValues } from '@/components/task-fields';
@@ -10,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { api } from '@/lib/api-client';
 import { fieldErrors } from '@/lib/field-errors';
-import { ACCEPTED_FILES, checkFile, formatSize } from '@/lib/files';
+import { checkFile, formatSize } from '@/lib/files';
 import { createTaskSchema } from '@/schemas/task';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
@@ -59,8 +60,8 @@ function CreateTaskDialog({ projectId, members, userId, today, onClose, onCloseA
     showToast({ icon: <FolderIcon status="TODO" />, title: values.title.trim(), text: 'Masuk ke To Do' });
   }
 
-  function addFiles(list: FileList) {
-    setFiles([...files, ...Array.from(list, (file) => ({ key: nextKey.current++, file, error: checkFile(file) }))]);
+  function addFiles(picked: File[]) {
+    setFiles([...files, ...picked.map((file) => ({ key: nextKey.current++, file, error: checkFile(file) }))]);
   }
 
   /** One by one: a failed file never costs the others. */
@@ -128,7 +129,7 @@ function CreateTaskDialog({ projectId, members, userId, today, onClose, onCloseA
                     <span id="task-files" className="font-semibold">Lampiran <span className="font-medium text-muted-foreground">(opsional)</span></span>
                     <div className="rounded-md border-2 border-dashed border-input">
                       <ul>{fileList}</ul>
-                      <FilePicker onPick={addFiles} disabled={Boolean(busy)} />
+                      <FilePicker onPick={addFiles} disabled={Boolean(busy)}>PDF, PNG, JPG, atau DOCX, maks. 2 MB per file</FilePicker>
                     </div>
                   </div>
                 </TaskFields>
@@ -175,19 +176,5 @@ function CreateTaskDialog({ projectId, members, userId, today, onClose, onCloseA
         </DialogContent>
       </Dialog>
     </>
-  );
-}
-
-function FilePicker({ onPick, disabled }: { onPick: (files: FileList) => void; disabled: boolean }) {
-  const input = useRef<HTMLInputElement>(null);
-  return (
-    <div className="flex items-center gap-3 px-3 py-2.5">
-      <input ref={input} type="file" multiple accept={ACCEPTED_FILES} hidden onChange={(e) => {
-        if (e.target.files?.length) onPick(e.target.files);
-        e.target.value = ''; // so the same file can be picked again
-      }} />
-      <Button variant="outline" className="px-3.5" disabled={disabled} onClick={() => input.current?.click()} type="button"><Icon name="upload" />Pilih file</Button>
-      <span className="flex-1 text-sm leading-[1.4] text-muted-foreground">PDF, PNG, JPG, atau DOCX, maks. 2 MB per file</span>
-    </div>
   );
 }

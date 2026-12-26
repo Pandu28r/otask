@@ -52,6 +52,8 @@ export async function getTask(user: CurrentUser, taskId: string) {
   return { ...rest, dueDate: toDateText(dueDate), assignee: assignee.user, fileCount: _count.attachments, project: { id: project.id, name: project.name } };
 }
 
+export type TaskDetail = Awaited<ReturnType<typeof getTask>>;
+
 /** B-04: not before today in WIB. */
 function checkDueDate(dueDate: string) {
   if (dueDate < todayWib()) throw new AppError(422, 'DUE_DATE_PAST', 'Ada isian yang belum benar', { dueDate: 'Pilih hari ini atau sesudahnya' });

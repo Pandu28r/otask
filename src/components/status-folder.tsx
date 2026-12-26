@@ -1,5 +1,7 @@
-import { STATUS_LABEL } from '@/lib/status';
+import { STATUS_LABEL, STATUSES } from '@/lib/status';
 import type { TaskStatus } from '@prisma/client';
+import { Fragment } from 'react';
+import { Icon } from './icon';
 
 const NAME: Record<TaskStatus, string> = { TODO: 'todo', IN_PROGRESS: 'in-progress', DONE: 'done' };
 
@@ -27,8 +29,8 @@ export function FolderIcon({ status, width = 34 }: { status: TaskStatus; width?:
 }
 
 /** Something that is gone. */
-export function EmptyFolderIcon({ color = 'currentColor' }: { color?: string }) {
-  return <svg aria-hidden="true" width="34" height="30" viewBox="0 0 34 30" className="shrink-0"><path d={FOLDER} fill="none" stroke={color} strokeWidth="2" strokeDasharray="3.5 3.5" strokeLinecap="round" /></svg>;
+export function EmptyFolderIcon({ color = 'currentColor', width = 34 }: { color?: string; width?: number }) {
+  return <svg aria-hidden="true" width={width} height={(width * 30) / 34} viewBox="0 0 34 30" className="shrink-0"><path d={FOLDER} fill="none" stroke={color} strokeWidth="2" strokeDasharray="3.5 3.5" strokeLinecap="round" /></svg>;
 }
 
 /** Folder, arrow, folder. Decorative: the text next to it says the same. */
@@ -49,5 +51,27 @@ export function FolderCount({ status, count }: { status: TaskStatus; count: numb
       <svg aria-hidden="true" width="66" height="58" viewBox="0 0 34 30"><path d={FOLDER} fill={statusColor(status, count)} /></svg>
       <span className="absolute inset-x-0 top-6.25 text-center text-[26px] leading-none font-extrabold tabular-nums">{count}</span>
     </span>
+  );
+}
+
+/** Where a task is: passed steps have a check, the current one is bold, the next ones are empty. */
+export function StatusSteps({ status }: { status: TaskStatus }) {
+  const current = STATUSES.indexOf(status);
+  return (
+    <ol className="flex items-start justify-between text-sm">
+      {STATUSES.map((step, i) => (
+        <Fragment key={step}>
+          {i > 0 && <li aria-hidden="true" className="flex pt-3.5 text-input"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 8h15M11.5 2.5L17 8l-5.5 5.5" /></svg></li>}
+          <li aria-current={i === current ? 'step' : undefined} className={`flex flex-col items-center gap-1 whitespace-nowrap ${i === current ? 'font-extrabold' : ''}`}>
+            <span className="relative grid place-items-center">
+              {i <= current ? <FolderIcon status={step} width={48} /> : <EmptyFolderIcon color="var(--input)" width={48} />}
+              {i < current && <Icon name="check" size={18} strokeWidth={3} className="absolute top-3.75" />}
+            </span>
+            {STATUS_LABEL[step]}
+            {i < current && <span className="sr-only">(sudah lewat)</span>}
+          </li>
+        </Fragment>
+      ))}
+    </ol>
   );
 }

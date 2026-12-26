@@ -16,3 +16,11 @@ export function describeDue(dueDate: string, today: string, done: boolean): { to
   if (!done && days === 0) return { tone: 'today', text: 'Hari ini' };
   return { tone: 'normal', text: date };
 }
+
+/** Next to the full date on the task page. Nothing for a done task. */
+export function describeTimeLeft(dueDate: string, today: string, done: boolean): { late: boolean; text: string } | null {
+  if (done) return null;
+  const days = Math.round((Date.parse(dueDate) - Date.parse(today)) / DAY);
+  if (days < 0) return { late: true, text: `Telat ${-days} hari` };
+  return { late: false, text: days === 0 ? 'Hari ini' : `${days} hari lagi` };
+}

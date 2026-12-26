@@ -15,7 +15,10 @@ export async function readUpload(request: Request) {
   let size = 0;
   const reader = request.body?.getReader();
   while (reader) {
-    const { done, value } = await reader.read();
+    const { done, value } = await reader.read().catch(() => {
+      // The user cancelled or lost the connection. Nobody sees this answer, and it is not a server error
+      throw new AppError(422, 'UPLOAD_STOPPED', 'Unggahan terhenti');
+    });
     if (done) break;
     size += value.length;
     if (size <= MAX_BODY_BYTES) chunks.push(value);

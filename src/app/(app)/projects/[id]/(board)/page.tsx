@@ -49,7 +49,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
         </div>
       </div>
       {tasks.length > 0 ? (
-        <Board tasks={tasks} members={project.members} user={me} today={today} initialFilter={{ ...asked, assigneeId: isMember ? asked.assigneeId : undefined }} />
+        <Board projectId={project.id} tasks={tasks} members={project.members} user={me} today={today} initialFilter={{ ...asked, assigneeId: isMember ? asked.assigneeId : undefined }} />
       ) : (
         <PageMessage heading="h2" image="empty-tasks" title="Belum ada task di project ini" text="Buat task pertama dan tentukan siapa yang mengerjakan.">
           <CreateTask {...form} />

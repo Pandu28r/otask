@@ -26,7 +26,7 @@ export function showToast({ icon, title, text, action }: Props) {
 
 export const hideToast = () => { toast.dismiss(); };
 
-/** On phones it stays above the button bar at the bottom. */
+/** On phones it stays above the button bar at the bottom. Always under a popup (50), so it never covers its buttons. */
 export function Toaster() {
-  return <Sonner position="bottom-center" offset={28} mobileOffset={{ bottom: 84, left: 12, right: 12 }} containerAriaLabel="Pesan" style={{ '--width': '470px' } as React.CSSProperties} />;
+  return <Sonner position="bottom-center" offset={28} mobileOffset={{ bottom: 84, left: 12, right: 12 }} containerAriaLabel="Pesan" style={{ '--width': '470px', zIndex: 40 } as React.CSSProperties} />;
 }

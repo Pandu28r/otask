@@ -14,6 +14,7 @@ const person = { select: { id: true, name: true } };
 const cardSelect = {
   id: true, title: true, status: true, priority: true, dueDate: true,
   assignee: { select: { user: person } },
+  statusChangedBy: person, statusChangedAt: true,
   _count: { select: { attachments: true } },
 } satisfies Prisma.TaskSelect;
 
@@ -43,7 +44,7 @@ export async function getTask(user: CurrentUser, taskId: string) {
   const found = await db.task.findUniqueOrThrow({
     where: { id: task.id },
     select: {
-      ...cardSelect, description: true, createdAt: true, createdBy: person, statusChangedBy: person, statusChangedAt: true,
+      ...cardSelect, description: true, createdAt: true, createdBy: person,
       attachments: { orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], select: { id: true, originalName: true, mimeType: true, sizeBytes: true, createdAt: true, uploadedBy: person } },
     },
   });

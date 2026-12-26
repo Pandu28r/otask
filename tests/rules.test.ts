@@ -1,8 +1,9 @@
 import { toDateText } from '@/lib/dates';
 import { db } from '@/lib/db';
+import { MAX_FILE_BYTES } from '@/lib/files';
 import type { CurrentUser } from '@/lib/session';
 import type { CreateTaskInput } from '@/schemas/task';
-import { addAttachment, deleteAttachment, MAX_FILE_BYTES, readAttachment } from '@/services/attachments';
+import { addAttachment, deleteAttachment, readAttachment } from '@/services/attachments';
 import { addMember, listMembers, removeMember } from '@/services/members';
 import { createProject, deleteProject, getProject, listProjects, updateProject } from '@/services/projects';
 import { createTask, deleteTask, getTask, listTasks, moveTask, updateTask } from '@/services/tasks';

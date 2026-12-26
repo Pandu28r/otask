@@ -1,11 +1,11 @@
 import { db } from '@/lib/db';
 import { AppError, notFound } from '@/lib/errors';
+import { FILE_ERROR, MAX_FILE_BYTES } from '@/lib/files';
 import type { CurrentUser } from '@/lib/session';
 import { loadFile, removeFiles, saveFile } from '@/lib/storage';
 import { getAttachmentFor, getTaskFor } from './access';
 
-export const MAX_FILE_BYTES = 2 * 1024 * 1024;
-export const fileTooBig = () => new AppError(413, 'FILE_TOO_BIG', 'Ukuran file maksimal 2 MB');
+export const fileTooBig = () => new AppError(413, 'FILE_TOO_BIG', FILE_ERROR.tooBig);
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const EXTENSIONS: Record<string, string[]> = {
@@ -39,9 +39,9 @@ export function cleanName(name: string, mimeType: string) {
 export async function addAttachment(user: CurrentUser, taskId: string, file: { name: string; bytes: Buffer }) {
   const { task } = await getTaskFor(user, taskId);
   if (file.bytes.length > MAX_FILE_BYTES) throw fileTooBig();
-  if (file.bytes.length === 0) throw new AppError(422, 'EMPTY_FILE', 'File ini kosong');
+  if (file.bytes.length === 0) throw new AppError(422, 'EMPTY_FILE', FILE_ERROR.empty);
   const mimeType = detectType(file.bytes);
-  if (!mimeType) throw new AppError(422, 'FILE_TYPE', 'Jenis file ini tidak didukung');
+  if (!mimeType) throw new AppError(422, 'FILE_TYPE', FILE_ERROR.type);
 
   const storageKey = await saveFile(file.bytes);
   try {

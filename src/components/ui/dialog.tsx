@@ -25,9 +25,11 @@ type DialogContentProps = React.ComponentProps<typeof DialogPrimitive.Content> &
   tone?: keyof typeof tones
   /** Set when the body has its own DialogTitle. Otherwise the tab is the title. */
   titled?: boolean
+  /** In px. Phones always use the full width. */
+  width?: number
 }
 
-function DialogContent({ tab, tone = "ink", titled = false, className, children, ...props }: DialogContentProps) {
+function DialogContent({ tab, tone = "ink", titled = false, width = 560, className, children, ...props }: DialogContentProps) {
   const [folder, color] = tones[tone]
   const Tab = titled ? "div" : DialogPrimitive.Title
   return (
@@ -35,7 +37,7 @@ function DialogContent({ tab, tone = "ink", titled = false, className, children,
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-(--backdrop) duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none" />
       <DialogPrimitive.Content
         className={cn("folder folder-dialog duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none", className)}
-        style={{ "--folder": folder } as React.CSSProperties}
+        style={{ "--folder": folder, "--dialog-width": `${width}px` } as React.CSSProperties}
         {...props}
       >
         <Tab className="folder-tab" style={{ color }}>{tab}</Tab>

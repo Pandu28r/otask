@@ -2,7 +2,8 @@
 
 import { Avatar } from '@/components/avatar';
 import { FieldError } from '@/components/field';
-import { FolderCount } from '@/components/status-folder';
+import { EmptyFolderIcon, FolderCount } from '@/components/status-folder';
+import { showToast } from '@/components/toast';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { api } from '@/lib/api-client';
@@ -38,6 +39,7 @@ export function DeleteProjectDialog({ open, onOpenChange, onCloseAutoFocus, proj
     const result = await api('DELETE', `/projects/${project.id}`);
     setDeleting(false);
     if (!result.ok) return setError(result.message);
+    showToast({ icon: <EmptyFolderIcon />, title: `${project.name} dihapus`, text: taskCount ? `Bersama ${taskCount} task${fileCount ? ` dan ${fileCount} file` : ''}` : 'Project ini belum punya task' });
     startLeaving(() => router.replace('/dashboard'));
   }
 

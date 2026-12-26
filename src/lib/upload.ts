@@ -1,5 +1,6 @@
-import { fileTooBig, MAX_FILE_BYTES } from '@/services/attachments';
+import { fileTooBig } from '@/services/attachments';
 import { AppError } from './errors';
+import { MAX_FILE_BYTES } from './files';
 
 const MAX_BODY_BYTES = MAX_FILE_BYTES + 64 * 1024; // room for the form data around the file
 const MAX_DRAIN_BYTES = 20 * 1024 * 1024;

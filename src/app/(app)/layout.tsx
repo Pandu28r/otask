@@ -1,3 +1,4 @@
+import { Toaster } from '@/components/toast';
 import { requireUser } from '@/lib/session';
 import type { ReactNode } from 'react';
 import { HomeLink } from './home-link';
@@ -15,6 +16,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <div className="ml-auto"><UserMenu name={user.name} email={user.email} isAdmin={user.role === 'ADMIN'} /></div>
       </header>
       <main className="px-3 py-4 lg:p-8">{children}</main>
+      <Toaster />
     </>
   );
 }

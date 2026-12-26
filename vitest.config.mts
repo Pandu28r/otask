@@ -15,5 +15,9 @@ export default defineConfig({
     globalSetup: 'tests/global-setup.ts',
     env: { DATABASE_URL: url.toString(), UPLOAD_DIR: path.join(tmpdir(), 'otask-test-files') },
     fileParallelism: false, // the files share one database
+    // Every test talks to a real database. On a slow or busy computer the defaults are too short,
+    // and a test that is cut off keeps its queries running into the next one.
+    testTimeout: 60_000,
+    hookTimeout: 60_000,
   },
 });

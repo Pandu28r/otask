@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Otask
 
-## Getting Started
+Aplikasi manajemen project dan task tim: siapa mengerjakan apa, sudah sampai mana, dan kapan tenggatnya.
 
-First, run the development server:
+> Masih dalam pengerjaan. Penjelasan arsitektur, ERD, dan API menyusul.
+
+## Menjalankan di komputer sendiri
+
+Butuh Node.js 22.12 atau 24 ke atas, dan Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env          # lalu isi BETTER_AUTH_SECRET, perintahnya ada di dalam file
+docker compose up -d --wait   # PostgreSQL 16
+npx prisma migrate dev
+npx prisma generate
+npx prisma db seed
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Kalau port 5432 sudah dipakai, aktifkan `DB_PORT=5433` di `.env` dan ganti juga port di `DATABASE_URL`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Akun demo
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Password semua akun: `otask-demo`
 
-## Learn More
+| Nama | Email | Role | Project |
+|---|---|---|---|
+| Andi Pratama | `andi@contoh.id` | Admin | Owner Website Katalog UMKM |
+| Budi Santoso | `budi@contoh.id` | Member | Owner Aplikasi Absensi Lab, anggota Website Katalog UMKM |
+| Citra Lestari | `citra@contoh.id` | Member | Anggota kedua project |
+| Dewi Anggraini | `dewi@contoh.id` | Member | Anggota Website Katalog UMKM |
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npx prisma db seed` boleh dijalankan berulang. Akun dan dua project demo kembali ke keadaan awal, data lain tidak disentuh.

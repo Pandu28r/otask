@@ -47,7 +47,7 @@ next-env.d.ts
 /storage
 
 # personal notes, not part of the app
-/docs/privat
+/docs
 CLAUDE.local.md
 *.zip
 *:Zone.Identifier

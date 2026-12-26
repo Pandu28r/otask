@@ -1,5 +1,6 @@
 "use client"
 
+import { useKeyboardSpace } from "@/lib/use-keyboard-space"
 import * as React from "react"
 import { cn } from "cn"
 import { Dialog as DialogPrimitive } from "radix-ui"
@@ -29,13 +30,22 @@ type DialogContentProps = React.ComponentProps<typeof DialogPrimitive.Content> &
   width?: number
 }
 
+/** Lives inside the popup, so it only listens while the popup is open. */
+function KeyboardSpace(refs: { popup: React.RefObject<HTMLElement | null>; screen: React.RefObject<HTMLElement | null> }) {
+  useKeyboardSpace(refs.popup, refs.screen)
+  return null
+}
+
 function DialogContent({ tab, tone = "ink", titled = false, width = 560, className, children, ...props }: DialogContentProps) {
   const [folder, color] = tones[tone]
+  const popup = React.useRef<HTMLDivElement>(null)
+  const screen = React.useRef<HTMLDivElement>(null)
   const Tab = titled ? "div" : DialogPrimitive.Title
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-(--backdrop) duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none" />
+      <DialogPrimitive.Overlay ref={screen} className="fixed inset-0 z-50 bg-(--backdrop) duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none" />
       <DialogPrimitive.Content
+        ref={popup}
         className={cn("folder folder-dialog duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none", className)}
         style={{ "--folder": folder, "--dialog-width": `${width}px` } as React.CSSProperties}
         {...props}
@@ -44,6 +54,7 @@ function DialogContent({ tab, tone = "ink", titled = false, width = 560, classNa
         <div className="folder-body">
           <div className="folder-paper">{children}</div>
         </div>
+        <KeyboardSpace popup={popup} screen={screen} />
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   )

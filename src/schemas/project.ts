@@ -14,3 +14,5 @@ export const createProjectSchema = z.object({ name, description });
 export const updateProjectSchema = createProjectSchema;
 
 export const addMemberSchema = z.object({ email: emailField });
+
+export type ProjectInput = z.output<typeof createProjectSchema>;

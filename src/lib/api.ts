@@ -32,6 +32,8 @@ export async function readBody<S extends z.ZodType>(request: Request, schema: S)
   } catch {
     throw new AppError(422, 'INVALID_INPUT', 'Isi permintaan harus berupa JSON');
   }
+  // PostgreSQL cannot store this character in text
+  if (JSON.stringify(body).includes('\\u0000')) throw new AppError(422, 'INVALID_INPUT', 'Ada karakter yang tidak bisa disimpan');
   return schema.parse(body);
 }
 

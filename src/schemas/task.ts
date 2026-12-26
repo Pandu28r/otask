@@ -22,8 +22,15 @@ export const updateTaskSchema = createTaskSchema.partial();
 /** `from` is the status the user was looking at, so a stale board is noticed (B-12). */
 export const moveTaskSchema = z.object({ from: status('Status asal tidak dikenal'), to: status('Status tujuan tidak dikenal') });
 
+/** Empty values from a form or address mean "no filter". */
+const blank = (value: unknown) => (typeof value === 'string' ? value.replaceAll('\0', '').trim() || undefined : value);
+
 export const taskFilterSchema = z.object({
-  q: z.string().trim().optional(),
-  status: status('Status tidak dikenal').optional(),
-  assigneeId: z.string().optional(),
+  q: z.preprocess(blank, z.string().optional()),
+  status: z.preprocess(blank, status('Status tidak dikenal').optional()),
+  assigneeId: z.preprocess(blank, z.string().optional()),
 });
+
+export type CreateTaskInput = z.output<typeof createTaskSchema>;
+export type UpdateTaskInput = z.output<typeof updateTaskSchema>;
+export type TaskFilter = z.output<typeof taskFilterSchema>;

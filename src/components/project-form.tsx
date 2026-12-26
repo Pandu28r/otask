@@ -27,7 +27,7 @@ export function ProjectFormDialog({ open, onOpenChange, onCloseAutoFocus, ...for
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!busy) onOpenChange(next); }}>
       {/* A click outside is easily a slip, and would throw away what was typed */}
-      <DialogContent tab={form.project ? 'Ubah project' : 'Project baru'} aria-describedby={undefined} onInteractOutside={(e) => e.preventDefault()} onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent typing tab={form.project ? 'Ubah project' : 'Project baru'} aria-describedby={undefined} onInteractOutside={(e) => e.preventDefault()} onCloseAutoFocus={onCloseAutoFocus}>
         <ProjectForm {...form} setBusy={setBusy} onSaved={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>
@@ -39,13 +39,14 @@ function ProjectForm({ project, userName, setBusy, onSaved }: Pick<Props, 'proje
   const nameInput = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(project?.name ?? '');
   const [description, setDescription] = useState(project?.description ?? '');
-  const [errors, setErrors] = useState<{ name?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; description?: string; form?: string }>({});
   const [saving, setSaving] = useState(false);
   const [opening, startOpening] = useTransition();
 
   function fail(next: typeof errors) {
     setErrors(next);
     if (next.name) goToField(nameInput.current);
+    else if (next.description) goToField(document.getElementById('project-description'));
   }
 
   async function submit(event: FormEvent) {
@@ -61,7 +62,7 @@ function ProjectForm({ project, userName, setBusy, onSaved }: Pick<Props, 'proje
       : api<{ id: string }>('POST', '/projects', checked.data));
     setSaving(false);
     setBusy(false);
-    if (!result.ok) return fail(result.fields?.name ? { name: result.fields.name } : { form: result.message });
+    if (!result.ok) return fail(result.fields?.name || result.fields?.description ? result.fields : { form: result.message });
 
     if (!project) return startOpening(() => router.push(`/projects/${result.data.id}`));
     router.refresh();
@@ -74,8 +75,8 @@ function ProjectForm({ project, userName, setBusy, onSaved }: Pick<Props, 'proje
         <Field id="project-name" label="Nama project" error={errors.name}>
           <Input ref={nameInput} {...describe('project-name', errors.name)} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         </Field>
-        <Field id="project-description" label={<span>Deskripsi <span className="font-medium text-muted-foreground">(opsional)</span></span>}>
-          <Textarea id="project-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Misalnya tujuan dan untuk siapa" className="min-h-24" />
+        <Field id="project-description" label={<span>Deskripsi <span className="font-medium text-muted-foreground">(opsional)</span></span>} error={errors.description}>
+          <Textarea {...describe('project-description', errors.description)} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Misalnya tujuan dan untuk siapa" className="min-h-24" />
         </Field>
         {!project && (
           <p className="flex items-center gap-3 rounded-md bg-background px-3.5 py-3 leading-[1.4]">

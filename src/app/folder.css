@@ -45,5 +45,8 @@
 .folder-paper { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius); background: var(--surface); }
 @media (max-width: 639px) {
   .folder-dialog { top: auto; right: 12px; bottom: 12px; left: 12px; translate: none; width: auto; }
+  /* Popups to type in sit at the top. Behind the keyboard, Safari on iPhone shifts the whole page to show the field,
+     and afterwards taps can land beside the buttons. The room below keeps the buttons away from Safari's own bar. */
+  .folder-dialog[data-typing] { top: 12px; bottom: auto; max-height: calc(100dvh - 72px); }
   .folder-dialog .folder-body { padding: 8px; }
 }

@@ -1,7 +1,11 @@
+"use client"
+
+import { useEarlyText } from "@/lib/use-early-text"
 import * as React from "react"
 import { cn } from "cn"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({ className, type, ref, ...props }: React.ComponentProps<"input">) {
+  const input = useEarlyText({ ref, value: props.value, onChange: props.onChange })
   return (
     <input
       type={type}
@@ -11,6 +15,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         className
       )}
       {...props}
+      ref={input}
     />
   )
 }

@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { todayWib } from '@/lib/dates';
 import { orNotFound } from '@/lib/page';
 import { requireUser } from '@/lib/session';
-import { taskFilterSchema } from '@/schemas/task';
 import { getProject } from '@/services/projects';
 import { listTasks } from '@/services/tasks';
 import Link from 'next/link';
@@ -13,7 +12,7 @@ import { Board } from './board';
 import { CreateTask } from './create-task';
 import { ProjectMenu } from './project-menu';
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+type Props = { params: Promise<{ id: string }> };
 
 /** Cached per request: the title and the page ask for the same project. */
 const loadProject = cache(async (id: string) => {
@@ -25,12 +24,10 @@ export async function generateMetadata({ params }: Props) {
   return { title: (await loadProject((await params).id)).project.name };
 }
 
-export default async function ProjectPage({ params, searchParams }: Props) {
+export default async function ProjectPage({ params }: Props) {
   const { user, project } = await loadProject((await params).id);
   const tasks = await orNotFound(listTasks(user, project.id));
 
-  const asked = taskFilterSchema.safeParse(await searchParams).data ?? {};
-  const isMember = project.members.some((member) => member.id === asked.assigneeId);
   const me = { id: user.id, name: user.name };
   const today = todayWib();
   const form = { projectId: project.id, members: project.members, userId: user.id, today };
@@ -54,7 +51,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
         </div>
       </div>
       {tasks.length > 0 ? (
-        <Board projectId={project.id} tasks={tasks} members={project.members} user={me} today={today} initialFilter={{ ...asked, assigneeId: isMember ? asked.assigneeId : undefined }} />
+        <Board projectId={project.id} tasks={tasks} members={project.members} user={me} today={today} />
       ) : (
         <PageMessage heading="h2" image="empty-tasks" title="Belum ada task di project ini" text="Buat task pertama dan tentukan siapa yang mengerjakan.">
           <CreateTask {...form} />

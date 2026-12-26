@@ -81,6 +81,16 @@ describe('schemas', () => {
     expect(registerSchema.parse({ name: 'A', email: ' Budi@Contoh.ID ', password: '12345678' }).email).toBe('budi@contoh.id');
   });
 
+  it('limits the length of every free text', () => {
+    const at = (n: number) => 'x'.repeat(n);
+    expect(createTaskSchema.safeParse({ ...task, description: at(5000) }).success).toBe(true);
+    expect(createTaskSchema.safeParse({ ...task, description: at(5001) }).error?.issues[0].message).toBe('Deskripsi maksimal 5.000 karakter');
+    expect(updateTaskSchema.safeParse({ description: at(5001) }).success).toBe(false);
+    expect(createProjectSchema.safeParse({ name: 'P', description: at(5001) }).success).toBe(false);
+    expect(createProjectSchema.parse({ name: 'P', description: ' ' })).toEqual({ name: 'P', description: null });
+    expect(registerSchema.safeParse({ name: at(101), email: 'a@contoh.id', password: '12345678' }).error?.issues[0].message).toBe('Nama maksimal 100 karakter');
+  });
+
   it('uses the WIB date, also when UTC is still on the day before', () => {
     expect(todayWib(new Date('2026-12-26T16:59:59Z'))).toBe('2026-12-26');
     expect(todayWib(new Date('2026-12-26T17:00:00Z'))).toBe('2026-12-27');

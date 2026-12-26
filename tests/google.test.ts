@@ -73,3 +73,11 @@ it('returns to our login page when the visitor cancels or the state is wrong', a
   expect(goesTo(await callback('code=abc&state=forged'))).toMatch(/^\/login\?error=/);
   expect(await db.user.count()).toBe(0);
 });
+
+it('limits what sign-up stores when our form is skipped', async () => {
+  const signUp = (extra: object) => post('/sign-up/email', { name: 'x'.repeat(1000), email: 'eve@contoh.id', password: 'rahasia-123', ...extra });
+  expect((await signUp({ email: `${'a'.repeat(250)}@contoh.id` })).status).toBe(400);
+  expect((await signUp({ image: 'x'.repeat(1000) })).status).toBe(200);
+  expect(await db.user.findMany({ select: { name: true, image: true, role: true } })).toEqual([{ name: 'x'.repeat(100), image: null, role: 'MEMBER' }]);
+  expect((await post('/update-user', { name: 'x'.repeat(1000) })).status).toBe(404);
+});

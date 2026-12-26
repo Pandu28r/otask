@@ -115,7 +115,7 @@ function CreateTaskDialog({ projectId, members, userId, today, onClose, onCloseA
   return (
     <>
       <Dialog open onOpenChange={(open) => { if (!open) requestClose(); }}>
-        <DialogContent tab="Task baru" tone="TODO" width={createdId ? 560 : 920} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
+        <DialogContent typing tab="Task baru" tone="TODO" width={createdId ? 560 : 920} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
           <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
             <DialogBody className="md:px-7 md:pt-6.5 md:pb-6">
               {createdId ? (

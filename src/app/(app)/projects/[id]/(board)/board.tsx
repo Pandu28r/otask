@@ -9,20 +9,30 @@ import { hideToast, showToast } from '@/components/toast';
 import { Button } from '@/components/ui/button';
 import { firstName } from '@/lib/names';
 import { STATUS_LABEL, STATUSES } from '@/lib/status';
-import type { TaskFilter } from '@/schemas/task';
+import { useIsPhone } from '@/lib/use-is-phone';
+import { taskFilterSchema, type TaskFilter } from '@/schemas/task';
 import type { TaskCard } from '@/services/tasks';
 import type { TaskStatus } from '@prisma/client';
 import Link from 'next/link';
-import { useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useState, type CSSProperties } from 'react';
 import { BoardFilters } from './board-filters';
 import { NoticeBar, TaskCardView } from './task-card';
 import { useMoves, type Unsent } from './use-moves';
 
-type Props = { projectId: string; tasks: TaskCard[]; members: Person[]; user: Person; today: string; initialFilter: TaskFilter };
+type Props = { projectId: string; tasks: TaskCard[]; members: Person[]; user: Person; today: string };
 
-export function Board({ projectId, tasks: serverTasks, members, user, today, initialFilter }: Props) {
+/** Wrong values in the address, or someone who is not a member anymore, count as no filter. */
+function readFilter(address: URLSearchParams, members: Person[]): TaskFilter {
+  const asked = taskFilterSchema.safeParse(Object.fromEntries(address)).data ?? {};
+  return { ...asked, assigneeId: members.find((member) => member.id === asked.assigneeId)?.id };
+}
+
+export function Board({ projectId, tasks: serverTasks, members, user, today }: Props) {
   const isPhone = useIsPhone();
-  const [filter, setFilter] = useState(initialFilter);
+  // From the address, not from the server: with the Back button the browser reuses the page it got before the search
+  const address = useSearchParams();
+  const [filter, setFilter] = useState(() => readFilter(address, members));
   const { root, tasks, notices, unsent, move, resend, closeNotice } = useMoves({
     serverTasks,
     user,
@@ -34,7 +44,7 @@ export function Board({ projectId, tasks: serverTasks, members, user, today, ini
     }),
     onGone: (task) => showToast({ icon: <EmptyFolderIcon />, title: task.title, text: 'Sudah dihapus, atau kamu tidak punya akses lagi' }),
   });
-  const [tab, setTab] = useState<TaskStatus>(() => initialFilter.status ?? (['IN_PROGRESS', 'TODO', 'DONE'] as const).find((s) => tasks.some((t) => t.status === s)) ?? 'TODO');
+  const [tab, setTab] = useState<TaskStatus>(() => filter.status ?? (['IN_PROGRESS', 'TODO', 'DONE'] as const).find((s) => tasks.some((t) => t.status === s)) ?? 'TODO');
 
   /** Kept in the address too, so a reload or a shared link shows the same board. */
   function changeFilter(change: TaskFilter) {
@@ -119,27 +129,18 @@ export function Board({ projectId, tasks: serverTasks, members, user, today, ini
   );
 }
 
-const PHONE = '(max-width: 639px)';
-function watchWidth(onChange: () => void) {
-  const query = window.matchMedia(PHONE);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-/** null on the server and during the first paint. */
-const useIsPhone = () => useSyncExternalStore<boolean | null>(watchWidth, () => window.matchMedia(PHONE).matches, () => null);
-
 function AllDone({ tasks, userId }: { tasks: TaskCard[]; userId: string }) {
   const time = (task: TaskCard) => (task.statusChangedAt ? new Date(task.statusChangedAt).getTime() : 0);
   const last = tasks.reduce((a, b) => (time(b) > time(a) ? b : a)).statusChangedBy;
   return (
     <div className="flex items-center gap-4 rounded-lg border bg-surface p-4 max-sm:flex-wrap">
       {/* eslint-disable-next-line @next/next/no-img-element -- small local SVG, nothing to optimize */}
-      <img src="/illustrations/all-done.svg" alt="" width={120} height={88} />
+      <img src="/illustrations/all-done.svg" alt="" width={120} height={88} className="max-sm:w-24" />
       <div className="min-w-0 flex-1">
         <h2 className="text-[17px] font-extrabold">Semua task selesai</h2>
         <p className="text-muted-foreground">{tasks.length} dari {tasks.length} task beres.{last && ` Terakhir diselesaikan ${last.id === userId ? 'kamu' : firstName(last.name)}.`}</p>
       </div>
-      <Button asChild variant="outline"><Link href="/dashboard">Lihat project lain</Link></Button>
+      <Button asChild variant="outline" className="max-sm:w-full"><Link href="/dashboard">Lihat project lain</Link></Button>
     </div>
   );
 }

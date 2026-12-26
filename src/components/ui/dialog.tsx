@@ -26,6 +26,8 @@ type DialogContentProps = React.ComponentProps<typeof DialogPrimitive.Content> &
   tone?: keyof typeof tones
   /** Set when the body has its own DialogTitle. Otherwise the tab is the title. */
   titled?: boolean
+  /** Set for popups to type in. On phones they sit at the top, clear of the keyboard. */
+  typing?: boolean
   /** In px. Phones always use the full width. */
   width?: number
 }
@@ -37,7 +39,7 @@ function openWithoutKeyboard(event: Event) {
   ;(event.currentTarget as HTMLElement).focus()
 }
 
-function DialogContent({ tab, tone = "ink", titled = false, width = 560, className, children, ...props }: DialogContentProps) {
+function DialogContent({ tab, tone = "ink", titled = false, typing = false, width = 560, className, children, ...props }: DialogContentProps) {
   const [folder, color] = tones[tone]
   const Tab = titled ? "div" : DialogPrimitive.Title
   return (
@@ -45,6 +47,7 @@ function DialogContent({ tab, tone = "ink", titled = false, width = 560, classNa
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-(--backdrop) duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 motion-reduce:animate-none" />
       <DialogPrimitive.Content
         onOpenAutoFocus={openWithoutKeyboard}
+        data-typing={typing || undefined}
         className={cn("folder folder-dialog duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none", className)}
         style={{ "--folder": folder, "--dialog-width": `${width}px` } as React.CSSProperties}
         {...props}

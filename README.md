@@ -19,9 +19,10 @@ Aplikasi manajemen project dan task tim: siapa mengerjakan apa, sudah sampai man
 6. [Alur sistem](#alur-sistem)
 7. [ERD](#erd)
 8. [Hak akses](#hak-akses)
-9. [API](#api)
-10. [Uji otomatis](#uji-otomatis)
-11. [Batasan](#batasan)
+9. [Keamanan](#keamanan)
+10. [API](#api)
+11. [Uji otomatis](#uji-otomatis)
+12. [Batasan](#batasan)
 
 ## Tampilan
 
@@ -348,6 +349,14 @@ Role berlaku di seluruh sistem. Owner dan anggota berlaku di satu project.
 
 Bukan anggota mendapat 404, bukan 403, supaya keberadaan project orang lain tidak bocor. Admin tidak bisa menghapus akunnya sendiri, dan Admin terakhir tidak bisa diturunkan.
 
+## Keamanan
+
+- **Akun.** Password di-hash dengan argon2id. Sesi disimpan di database, dan cookie-nya `HttpOnly` dan `SameSite=Lax`. Akun baru selalu Member, dan pendaftaran yang mencoba mengisi role sendiri ditolak.
+- **Hak akses.** Diperiksa di server untuk setiap halaman dan endpoint, bukan hanya disembunyikan di tampilan.
+- **File.** Jenisnya dikenali dari isi file, disimpan di luar folder publik, dan selalu dikirim sebagai unduhan.
+- **Isian.** Semua diperiksa di server. Panjangnya dibatasi: nama akun dan nama project 100 karakter, judul task 200, dan deskripsi 5.000.
+- **Header.** Situs lain tidak bisa menampilkan Otask di dalam bingkai (`frame-ancestors 'none'`), dan browser tidak menebak jenis file (`nosniff`).
+
 ## API
 
 Masuk ke aplikasi, lalu buka `/api-docs` atau pilih **Dokumentasi API** di menu akun. Semua endpoint bisa dijalankan dari sana dengan sesi yang sedang dipakai. Spesifikasi OpenAPI-nya ada di `/api/openapi`, dan aturan isiannya dibuat dari skema Zod yang sama dengan validasi server.
@@ -380,6 +389,7 @@ Masuk ke aplikasi, lalu buka `/api-docs` atau pilih **Dokumentasi API** di menu 
 | 409 | Bentrok dengan data yang ada atau perubahan orang lain |
 | 413 | File lebih dari 2 MB |
 | 422 | Isian atau perpindahan status tidak valid |
+| 429 | Terlalu banyak percobaan masuk atau daftar, hanya di mode production |
 
 ## Uji otomatis
 
@@ -399,3 +409,4 @@ Ujinya langsung ke service dan PostgreSQL, memakai database terpisah `otask_test
 - Belum ada verifikasi email dan reset password.
 - Perubahan dari orang lain baru terlihat setelah halaman dimuat ulang.
 - File disimpan di folder lokal, jadi belum cocok untuk lebih dari satu server.
+- Percobaan login dibatasi per alamat IP, yang dibaca dari header `X-Forwarded-For`. Kalau dipasang di internet, proxy di depannya harus menimpa header itu supaya alamatnya tidak bisa dipalsukan.

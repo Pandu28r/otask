@@ -2,6 +2,8 @@ import { hash, verify } from '@node-rs/argon2';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
+import { emailField, MAX_NAME } from '@/schemas/auth';
+import { APIError } from 'better-auth/api';
 import { db } from './db';
 
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
@@ -17,6 +19,20 @@ export const auth = betterAuth({
       role: { type: 'string', input: false, required: false },
     },
     deleteUser: { enabled: false },
+  },
+  // The app has no profile page, so nothing may change a profile through the API either
+  disabledPaths: ['/update-user'],
+  databaseHooks: {
+    user: {
+      create: {
+        // Our form checks this too, but Better Auth's own endpoint can be called without it.
+        // A long name is cut, not refused, because a Google user cannot shorten it here.
+        before: async (user) => {
+          if (!emailField.safeParse(user.email).success) throw new APIError('BAD_REQUEST', { code: 'INVALID_EMAIL', message: 'Invalid email' });
+          return { data: { ...user, name: user.name.slice(0, MAX_NAME), image: null } }; // avatars are initials
+        },
+      },
+    },
   },
   account: {
     encryptOAuthTokens: true,

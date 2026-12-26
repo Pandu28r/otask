@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
+export const MAX_NAME = 100;
+
 export const emailField = z
   .string({ error: 'Isi email dulu' })
   .trim()
   .toLowerCase()
   .min(1, { error: 'Isi email dulu', abort: true })
-  .pipe(z.email({ error: 'Tulis email lengkap, misalnya nama@contoh.id' }));
+  .pipe(z.email({ error: 'Tulis email lengkap, misalnya nama@contoh.id' }).max(254, { error: 'Email maksimal 254 karakter' })); // longer ones cannot exist
 
 export const loginSchema = z.object({
   email: emailField,
@@ -13,7 +15,7 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  name: z.string({ error: 'Isi nama dulu' }).trim().min(1, { error: 'Isi nama dulu' }),
+  name: z.string({ error: 'Isi nama dulu' }).trim().min(1, { error: 'Isi nama dulu' }).max(MAX_NAME, { error: `Nama maksimal ${MAX_NAME} karakter` }),
   email: emailField,
   password: z
     .string({ error: 'Isi password dulu' })

@@ -5,6 +5,7 @@ import { ProjectFormDialog } from '@/components/project-form';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { ProjectDetail } from '@/services/projects';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { DeleteProjectDialog } from './delete-project';
@@ -26,6 +27,7 @@ export function ProjectMenu({ project, user }: { project: ProjectDetail; user: {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="p-2">
           <DropdownMenuItem onSelect={() => setOpen('edit')}><Icon name="edit" />Ubah project</DropdownMenuItem>
+          <DropdownMenuItem asChild><Link href={`/projects/${project.id}/members`}><Icon name="members" />Kelola anggota</Link></DropdownMenuItem>
           <DropdownMenuSeparator />
           {/* The refresh brings the newest task and file counts into the popup */}
           <DropdownMenuItem variant="destructive" onSelect={() => { setOpen('delete'); router.refresh(); }}><Icon name="trash" />Hapus project</DropdownMenuItem>

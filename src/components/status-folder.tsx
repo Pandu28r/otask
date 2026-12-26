@@ -45,13 +45,31 @@ export function FolderMove({ from, to, width }: { from: TaskStatus; to: TaskStat
 }
 
 /** A closed folder with a number on it. The status name must stand next to it. */
-export function FolderCount({ status, count }: { status: TaskStatus; count: number }) {
+export function FolderCount({ status, count, small = false }: { status: TaskStatus; count: number; small?: boolean }) {
+  if (small) {
+    return (
+      <span className="relative flex">
+        <svg aria-hidden="true" width="42" height="37" viewBox="0 0 34 30"><path d={FOLDER} fill={statusColor(status, count)} /></svg>
+        <span className="absolute inset-x-0 top-3.75 text-center text-[15px] leading-none font-extrabold tabular-nums">{count}</span>
+      </span>
+    );
+  }
   return (
     <span className="relative flex h-15 items-end">
       <svg aria-hidden="true" width="66" height="58" viewBox="0 0 34 30"><path d={FOLDER} fill={statusColor(status, count)} /></svg>
       <span className="absolute inset-x-0 top-6.25 text-center text-[26px] leading-none font-extrabold tabular-nums">{count}</span>
     </span>
   );
+}
+
+/** Still, unlike the arrow in FolderMove. */
+export function Arrow() {
+  return <svg aria-hidden="true" width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M2 8h15M11.5 2.5L17 8l-5.5 5.5" /></svg>;
+}
+
+/** Fills the space between two people. */
+export function LongArrow() {
+  return <span aria-hidden="true" className="flex flex-1 items-center"><i className="-mr-4 h-[2.5px] flex-1 rounded-full bg-ink" /><Arrow /></span>;
 }
 
 /** Where a task is: passed steps have a check, the current one is bold, the next ones are empty. */
@@ -61,7 +79,7 @@ export function StatusSteps({ status }: { status: TaskStatus }) {
     <ol className="flex items-start justify-between text-sm">
       {STATUSES.map((step, i) => (
         <Fragment key={step}>
-          {i > 0 && <li aria-hidden="true" className="flex pt-3.5 text-input"><svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 8h15M11.5 2.5L17 8l-5.5 5.5" /></svg></li>}
+          {i > 0 && <li aria-hidden="true" className="flex pt-3.5 text-input"><Arrow /></li>}
           <li aria-current={i === current ? 'step' : undefined} className={`flex flex-col items-center gap-1 whitespace-nowrap ${i === current ? 'font-extrabold' : ''}`}>
             <span className="relative grid place-items-center">
               {i <= current ? <FolderIcon status={step} width={48} /> : <EmptyFolderIcon color="var(--input)" width={48} />}

@@ -26,6 +26,8 @@ export async function listMembers(user: CurrentUser, projectId: string) {
     .sort((a, b) => Number(b.isOwner) - Number(a.isOwner));
 }
 
+export type Member = Awaited<ReturnType<typeof listMembers>>[number];
+
 const emailError = (status: number, code: string, message: string) => new AppError(status, code, message, { email: message });
 
 /** Only for people who already have an account (B-07). */

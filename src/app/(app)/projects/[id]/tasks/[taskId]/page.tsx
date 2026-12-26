@@ -1,10 +1,9 @@
-import { Icon } from '@/components/icon';
+import { BackLink } from '@/components/back-link';
 import { todayWib } from '@/lib/dates';
 import { orNotFound } from '@/lib/page';
 import { requireUser } from '@/lib/session';
 import { getProject } from '@/services/projects';
 import { getTask } from '@/services/tasks';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { TaskDetailView } from './task-detail';
@@ -29,10 +28,7 @@ export default async function TaskPage({ params }: Props) {
   const { user, task, members } = await loadTask(id, taskId);
   return (
     <div className="flex flex-col gap-2 max-sm:pb-20 sm:gap-4">
-      {/* On phones this sits in the header, in the place HomeLink leaves free */}
-      <Link href={`/projects/${id}`} className="flex min-h-11 max-w-full items-center gap-1 self-start font-semibold text-muted-foreground hover:text-ink max-sm:absolute max-sm:top-1.5 max-sm:left-3 max-sm:max-w-[calc(100%-88px)] sm:-ml-1 lg:-mt-3">
-        <Icon name="back" /><span className="truncate">{task.project.name}</span>
-      </Link>
+      <BackLink href={`/projects/${id}`}>{task.project.name}</BackLink>
       <TaskDetailView task={task} members={members} user={{ id: user.id, name: user.name }} today={todayWib()} />
     </div>
   );

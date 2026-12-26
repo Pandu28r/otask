@@ -1,10 +1,13 @@
+import { Icon } from '@/components/icon';
 import { PageMessage } from '@/components/page-message';
+import { Button } from '@/components/ui/button';
 import { todayWib } from '@/lib/dates';
 import { orNotFound } from '@/lib/page';
 import { requireUser } from '@/lib/session';
 import { taskFilterSchema } from '@/schemas/task';
 import { getProject } from '@/services/projects';
 import { listTasks } from '@/services/tasks';
+import Link from 'next/link';
 import { cache } from 'react';
 import { Board } from './board';
 import { CreateTask } from './create-task';
@@ -40,6 +43,8 @@ export default async function ProjectPage({ params, searchParams }: Props) {
           {project.description && <p className="mt-1 break-words whitespace-pre-line text-muted-foreground max-sm:line-clamp-2">{project.description}</p>}
         </div>
         <div className="flex shrink-0 gap-2.5">
+          {/* On phones the ⋮ menu has this link, so only people without that menu see the button */}
+          <Button asChild variant="outline" className={project.canManage ? 'max-sm:hidden' : 'max-sm:w-11 max-sm:px-0'}><Link href={`/projects/${project.id}/members`}><Icon name="members" /><span className="max-sm:sr-only">{project.members.length} anggota</span></Link></Button>
           {tasks.length > 0 && (
             <div className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-10 max-sm:border-t max-sm:bg-surface max-sm:px-3 max-sm:pt-2.5 max-sm:pb-3.5">
               <CreateTask {...form} className="max-sm:min-h-12 max-sm:w-full max-sm:text-base" />

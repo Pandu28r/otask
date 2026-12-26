@@ -30,6 +30,8 @@ export async function listUsers(user: CurrentUser) {
   }));
 }
 
+export type UserRow = Awaited<ReturnType<typeof listUsers>>[number];
+
 /**
  * Locks every admin row, so two admins cannot demote or delete each other at the same time.
  * Whoever comes second waits here, and is refused if they are no longer an admin (B-08).

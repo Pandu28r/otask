@@ -11,7 +11,7 @@ export async function listMembers(user: CurrentUser, projectId: string) {
   const [members, byStatus] = await Promise.all([
     db.projectMember.findMany({
       where: { projectId: project.id },
-      orderBy: [{ joinedAt: 'asc' }, { userId: 'asc' }],
+      orderBy: [{ joinedAt: 'asc' }, { user: { name: 'asc' } }],
       select: { joinedAt: true, user: { select: { id: true, name: true, email: true } } },
     }),
     db.task.groupBy({ by: ['assigneeId', 'status'], where: { projectId: project.id }, _count: true }),

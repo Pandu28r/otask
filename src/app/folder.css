@@ -37,20 +37,13 @@
 .folder-tabs > [aria-current="page"]:focus-visible::after { border-color: #FFFFFF; }
 @media (prefers-reduced-motion: reduce) { .ear, .ear-labels, .ear-body { transition: none; } }
 
-/* Popup: <dialog class="folder folder-dialog"> with .folder-tab, .folder-body, .folder-paper and .folder-actions.
-   Centered on laptops, docked to the bottom on phones so both buttons are in thumb reach. */
-.folder-dialog { width: min(520px, calc(100vw - 48px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 0; background: transparent; color: var(--ink); overflow: visible; }
-.folder-dialog:not([open]) { display: none; }
-.folder-dialog::backdrop { background: var(--backdrop); }
-.folder-dialog .folder-tab { min-height: 36px; font-weight: 700; }
+/* Popup frame, used by components/ui/dialog.tsx. Centered on laptops,
+   docked to the bottom on phones so both buttons are in thumb reach. */
+.folder-dialog { position: fixed; z-index: 50; top: 50%; left: 50%; translate: -50% -50%; width: min(560px, calc(100vw - 48px)); max-height: calc(100dvh - 24px); outline: none; }
+.folder-dialog .folder-tab { min-height: 38px; font-weight: 700; }
 .folder-dialog .folder-body { min-height: 0; display: flex; padding: 10px; }
-.folder-paper { flex: 1; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: var(--radius); background: var(--surface); }
-/* Stays visible while a long popup scrolls */
-.folder-actions { position: sticky; bottom: -20px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin: -8px 0 -20px; padding: 8px 0 20px; background: var(--surface); }
-@media (max-width: 640px) {
-  .folder-dialog { width: calc(100vw - 24px); margin: auto 12px 12px; }
+.folder-paper { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius); background: var(--surface); }
+@media (max-width: 639px) {
+  .folder-dialog { top: auto; right: 12px; bottom: 12px; left: 12px; translate: none; width: auto; }
   .folder-dialog .folder-body { padding: 8px; }
-  .folder-paper { gap: 16px; padding: 18px 16px 16px; }
-  .folder-actions { bottom: -16px; margin-bottom: -16px; padding-bottom: 16px; }
-  .folder-actions > button { flex: 1 0 auto; min-height: 48px; }
 }

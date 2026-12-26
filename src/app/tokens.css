@@ -12,6 +12,10 @@
   --status-todo: #9CCBEA;
   --status-in-progress: #FFD84A;
   --status-done: #8FCF9F;
+  /* A status with nothing in it */
+  --status-todo-pale: #DDEDF8;
+  --status-in-progress-pale: #FFF2C1;
+  --status-done-pale: #D9EFDE;
   --due-late: #C62A1C;
   --due-today: #1C1C1A;
   --danger: #C62A1C;

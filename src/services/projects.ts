@@ -15,7 +15,7 @@ export async function listProjects(user: CurrentUser) {
     orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
     select: {
       id: true, name: true, description: true, createdAt: true, owner: person,
-      members: { orderBy: [{ joinedAt: 'asc' }, { userId: 'asc' }], select: { user: person } },
+      members: { orderBy: [{ joinedAt: 'asc' }, { user: { name: 'asc' } }], select: { user: person } },
     },
   });
 
@@ -43,7 +43,7 @@ export async function listProjects(user: CurrentUser) {
 export async function getProject(user: CurrentUser, projectId: string) {
   const access = await getProjectFor(user, projectId);
   const [project, byStatus, fileCount] = await Promise.all([
-    db.project.findUniqueOrThrow({ where: { id: access.id }, select: { createdAt: true, owner: person, _count: { select: { members: true } } } }),
+    db.project.findUniqueOrThrow({ where: { id: access.id }, select: { createdAt: true, owner: person, members: { orderBy: [{ joinedAt: 'asc' }, { user: { name: 'asc' } }], select: { user: person } } } }),
     db.task.groupBy({ by: ['status'], where: { projectId: access.id }, _count: true }),
     db.attachment.count({ where: { task: { projectId: access.id } } }),
   ]);
@@ -52,7 +52,7 @@ export async function getProject(user: CurrentUser, projectId: string) {
 
   return {
     id: access.id, name: access.name, description: access.description, createdAt: project.createdAt, owner: project.owner,
-    memberCount: project._count.members, taskCounts, fileCount, isMember: access.isMember, canManage: access.canManage,
+    members: project.members.map((m) => m.user), taskCounts, fileCount, isMember: access.isMember, canManage: access.canManage,
   };
 }
 
@@ -82,3 +82,6 @@ export async function deleteProject(user: CurrentUser, projectId: string) {
   });
   await removeFiles(files.map((f) => f.storageKey));
 }
+
+export type ProjectSummary = Awaited<ReturnType<typeof listProjects>>[number];
+export type ProjectDetail = Awaited<ReturnType<typeof getProject>>;

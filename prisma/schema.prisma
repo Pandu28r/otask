@@ -37,7 +37,8 @@ model User {
   accounts      Account[]
   ownedProjects Project[]
   memberships   ProjectMember[]
-  createdTasks  Task[]
+  createdTasks  Task[] @relation("TaskCreatedBy")
+  movedTasks    Task[] @relation("TaskStatusChangedBy")
   uploads       Attachment[]
   @@map("users")
 }
@@ -117,11 +118,15 @@ model Task {
   status      TaskStatus   @default(TODO)
   priority    TaskPriority
   dueDate     DateTime     @map("due_date") @db.Date
+  // Who moved the status last, and when. Empty until the first move.
+  statusChangedById String?   @map("status_changed_by")
+  statusChangedAt   DateTime? @map("status_changed_at") @db.Timestamptz(6)
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
   assignee    ProjectMember @relation(fields: [projectId, assigneeId], references: [projectId, userId], onDelete: NoAction, map: "tasks_assignee_is_member")
-  createdBy   User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy   User?         @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  statusChangedBy User?     @relation("TaskStatusChangedBy", fields: [statusChangedById], references: [id], onDelete: SetNull)
   attachments Attachment[]
   @@index([projectId, status])
   @@index([projectId, assigneeId])

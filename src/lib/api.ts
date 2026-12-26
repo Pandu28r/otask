@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { ZodError, type z } from 'zod';
 import { AppError, notFound } from './errors';
+import { fieldErrors } from './field-errors';
 import { getUser, type CurrentUser } from './session';
 
 type Context<P> = { user: CurrentUser; params: P; request: Request };
@@ -50,14 +51,4 @@ function toAppError(error: unknown): AppError {
   // Details stay in the server log
   console.error(error);
   return new AppError(500, 'INTERNAL', 'Ada masalah di server. Coba lagi sebentar lagi');
-}
-
-/** First message per field, in the shape the forms use. */
-export function fieldErrors(error: ZodError): Record<string, string> {
-  const fields: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const names = issue.code === 'unrecognized_keys' ? issue.keys : [issue.path.join('.')];
-    for (const name of names) if (name) fields[name] ??= issue.message;
-  }
-  return fields;
 }

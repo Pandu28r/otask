@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { auth } from './auth';
 import { db } from './db';
@@ -14,3 +15,11 @@ export const getUser = cache(async () => {
 });
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getUser>>>;
+
+/**
+ * For pages. Call it in every page, not only in the layout: a layout does not run again
+ * when the visitor moves between its pages.
+ */
+export async function requireUser(): Promise<CurrentUser> {
+  return (await getUser()) ?? redirect('/login');
+}

@@ -6,7 +6,7 @@ import { db } from './db';
 
 const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
 
-/** The app also runs without Google credentials. The button is hidden then. */
+/** The app also runs without Google credentials. The button is shown but disabled then, with a note. */
 export const googleEnabled = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 
 export const auth = betterAuth({

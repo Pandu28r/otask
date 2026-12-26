@@ -80,7 +80,7 @@ export function AuthForm({ mode, google, googleError }: { mode: 'login' | 'regis
       </Field>
       <Button data-move="submit" type="submit" size="lg" pending={pending && 'Memeriksa…'} className="mt-1 w-full">{isRegister ? 'Daftar' : 'Masuk'}</Button>
       {errors.form && <FieldError>{errors.form}</FieldError>}
-      {google && <GoogleButton error={googleError} disabled={pending} />}
+      <GoogleButton enabled={google} error={googleError} disabled={pending} />
     </form>
   );
 }

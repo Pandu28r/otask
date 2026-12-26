@@ -11,16 +11,37 @@ Aplikasi manajemen project dan task tim: siapa mengerjakan apa, sudah sampai man
 
 ## Daftar isi
 
-1. [Menjalankan di komputer sendiri](#menjalankan-di-komputer-sendiri)
-2. [Akun demo](#akun-demo)
-3. [Isi `.env`](#isi-env)
-4. [Arsitektur](#arsitektur)
-5. [Alur sistem](#alur-sistem)
-6. [ERD](#erd)
-7. [Hak akses](#hak-akses)
-8. [API](#api)
-9. [Uji otomatis](#uji-otomatis)
-10. [Batasan](#batasan)
+1. [Tampilan](#tampilan)
+2. [Menjalankan di komputer sendiri](#menjalankan-di-komputer-sendiri)
+3. [Akun demo](#akun-demo)
+4. [Isi `.env`](#isi-env)
+5. [Arsitektur](#arsitektur)
+6. [Alur sistem](#alur-sistem)
+7. [ERD](#erd)
+8. [Hak akses](#hak-akses)
+9. [API](#api)
+10. [Uji otomatis](#uji-otomatis)
+11. [Batasan](#batasan)
+
+## Tampilan
+
+Semua gambar memakai data dari seeder.
+
+**Halaman masuk**
+
+![Halaman masuk dengan email, password, dan tombol Google](public/screenshots/login.png)
+
+**Board task di laptop**
+
+![Board Website Katalog UMKM dengan tiga kolom status](public/screenshots/board-laptop.png)
+
+**Detail task**
+
+![Detail task Halaman detail produk beserta lampirannya](public/screenshots/detail-task.png)
+
+**Board task di HP**
+
+<img src="public/screenshots/board-hp.png" alt="Board Website Katalog UMKM di layar HP" width="320">
 
 ## Menjalankan di komputer sendiri
 
@@ -87,7 +108,7 @@ Seeder juga membuat task di setiap status dan contoh lampiran. `npx prisma db se
 | `DB_PORT` | Tidak | Port PostgreSQL di komputer, kalau 5432 sudah dipakai |
 | `BETTER_AUTH_SECRET` | Ya | Kunci rahasia untuk cookie sesi dan enkripsi token Google |
 | `BETTER_AUTH_URL` | Ya | Alamat aplikasi |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Tidak | Login Google. Kalau kosong, tombolnya tidak ditampilkan dan fitur lain tetap jalan |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Tidak | Login Google. Kalau salah satunya kosong, tombolnya tampil tapi tidak aktif, dan fitur lain tetap jalan |
 | `UPLOAD_DIR` | Tidak | Folder privat untuk file lampiran, bawaannya `./storage` |
 
 **Mengaktifkan login Google**

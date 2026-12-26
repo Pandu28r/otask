@@ -32,6 +32,7 @@ export function UserMenu({ name, email, isAdmin }: { name: string; email: string
         </div>
         <DropdownMenuSeparator className="mx-0 my-0 mb-1.5" />
         {isAdmin && <DropdownMenuItem asChild><Link href="/admin/users"><Icon name="shield" />Kelola user</Link></DropdownMenuItem>}
+        <DropdownMenuItem asChild><Link href="/api-docs"><Icon name="file" />Dokumentasi API</Link></DropdownMenuItem>
         <DropdownMenuItem disabled={state === 'leaving'} onSelect={(event) => { event.preventDefault(); void signOut(); }}>
           <Icon name="logout" />{state === 'leaving' ? 'Keluar…' : 'Keluar'}
         </DropdownMenuItem>

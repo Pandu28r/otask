@@ -12,3 +12,5 @@ export const getUser = cache(async () => {
   if (!session) return null;
   return db.user.findUnique({ where: { id: session.user.id }, select: { id: true, name: true, email: true, role: true } });
 });
+
+export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getUser>>>;

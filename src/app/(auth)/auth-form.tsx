@@ -10,10 +10,11 @@ import { loginSchema, registerSchema } from '@/schemas/auth';
 import Link from 'next/link';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useSharedEmail } from './auth-folder';
+import { GoogleButton } from './google-button';
 
 type Errors = Partial<Record<'name' | 'email' | 'password' | 'form', ReactNode>>;
 
-export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
+export function AuthForm({ mode, google, googleError }: { mode: 'login' | 'register'; google: boolean; googleError?: string }) {
   const isRegister = mode === 'register';
   const form = useRef<HTMLFormElement>(null);
   const [email, setEmail] = useSharedEmail();
@@ -78,6 +79,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       </Field>
       <Button type="submit" size="lg" pending={pending && 'Memeriksa…'} className="mt-1 w-full">{isRegister ? 'Daftar' : 'Masuk'}</Button>
       {errors.form && <FieldError>{errors.form}</FieldError>}
+      {google && <GoogleButton error={googleError} disabled={pending} />}
     </form>
   );
 }

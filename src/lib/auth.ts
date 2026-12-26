@@ -19,6 +19,7 @@ export const auth = betterAuth({
     deleteUser: { enabled: false },
   },
   account: {
+    encryptOAuthTokens: true,
     // Never merge a Google login into an existing password account
     accountLinking: { disableImplicitLinking: true },
   },
@@ -31,7 +32,9 @@ export const auth = betterAuth({
     },
   },
   socialProviders: googleEnabled
-    ? { google: { clientId: GOOGLE_CLIENT_ID!, clientSecret: GOOGLE_CLIENT_SECRET! } }
+    ? { google: { clientId: GOOGLE_CLIENT_ID!, clientSecret: GOOGLE_CLIENT_SECRET!, prompt: 'select_account' } } // always asks which Google account
     : {},
+  // For failures where Better Auth no longer knows our own errorCallbackURL
+  onAPIError: { errorURL: '/login' },
   plugins: [nextCookies()], // must stay last
 });

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api-client';
 import { fieldErrors } from '@/lib/field-errors';
+import { goToField } from '@/lib/touch';
 import { createProjectSchema } from '@/schemas/project';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition, type ComponentProps, type FormEvent } from 'react';
@@ -44,7 +45,7 @@ function ProjectForm({ project, userName, setBusy, onSaved }: Pick<Props, 'proje
 
   function fail(next: typeof errors) {
     setErrors(next);
-    if (next.name) nameInput.current?.focus();
+    if (next.name) goToField(nameInput.current);
   }
 
   async function submit(event: FormEvent) {

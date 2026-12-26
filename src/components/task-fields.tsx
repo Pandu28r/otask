@@ -1,5 +1,6 @@
 'use client';
 
+import { goToField } from '@/lib/touch';
 import { describe, Field, FieldError } from '@/components/field';
 import { PriorityBars } from '@/components/task-info';
 import { Input } from '@/components/ui/input';
@@ -19,7 +20,7 @@ const FIELD_IDS: Record<keyof TaskValues, string> = { title: 'task-title', descr
 
 export function focusFirstError(errors: TaskErrors) {
   const first = (Object.keys(FIELD_IDS) as (keyof TaskValues)[]).find((key) => errors[key]);
-  if (first) document.getElementById(FIELD_IDS[first])?.focus();
+  if (first) goToField(document.getElementById(FIELD_IDS[first]));
 }
 
 type Props = {

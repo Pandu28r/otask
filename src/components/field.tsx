@@ -19,7 +19,7 @@ export function describe(id: string, error?: ReactNode, hint?: ReactNode) {
 
 export function Field({ id, label, error, hint, children }: { id: string; label: ReactNode; error?: ReactNode; hint?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div data-move={id} className="flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       {children}
       {error ? <FieldError id={`${id}-note`}>{error}</FieldError> : hint ? <p id={`${id}-note`} className="text-sm text-muted-foreground">{hint}</p> : null}

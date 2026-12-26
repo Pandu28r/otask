@@ -37,9 +37,9 @@ export function GoogleButton({ error, disabled }: { error?: string; disabled: bo
 
   return (
     <>
-      <div className="flex items-center gap-3 text-muted-foreground"><span className="h-px flex-1 bg-border" />atau<span className="h-px flex-1 bg-border" /></div>
+      <div data-move="or" className="flex items-center gap-3 text-muted-foreground"><span className="h-px flex-1 bg-border" />atau<span className="h-px flex-1 bg-border" /></div>
       {/* Look prescribed by Google's branding guidelines */}
-      <Button variant="outline" disabled={disabled} pending={pending && 'Membuka Google…'} onClick={signIn} type="button" className="min-h-11.5 w-full gap-2.5 border-[#747775] font-[Roboto,Arial,sans-serif] text-[15px] font-medium text-[#1F1F1F]">
+      <Button data-move="google" variant="outline" disabled={disabled} pending={pending && 'Membuka Google…'} onClick={signIn} type="button" className="min-h-11.5 w-full gap-2.5 border-[#747775] font-[Roboto,Arial,sans-serif] text-[15px] font-medium text-[#1F1F1F]">
         {/* eslint-disable-next-line @next/next/no-img-element -- tiny local file, nothing to optimize */}
         <img src="/logo/google-g.png" alt="" width={20} height={20} />
         Lanjutkan dengan Google

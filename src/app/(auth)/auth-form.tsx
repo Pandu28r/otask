@@ -9,7 +9,7 @@ import { fieldErrors } from '@/lib/field-errors';
 import { loginSchema, registerSchema } from '@/schemas/auth';
 import Link from 'next/link';
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useSharedEmail } from './auth-folder';
+import { usePanelMotion, useSharedEmail } from './auth-folder';
 import { GoogleButton } from './google-button';
 
 type Errors = Partial<Record<'name' | 'email' | 'password' | 'form', ReactNode>>;
@@ -17,6 +17,7 @@ type Errors = Partial<Record<'name' | 'email' | 'password' | 'form', ReactNode>>
 export function AuthForm({ mode, google, googleError }: { mode: 'login' | 'register'; google: boolean; googleError?: string }) {
   const isRegister = mode === 'register';
   const form = useRef<HTMLFormElement>(null);
+  usePanelMotion(form);
   const [email, setEmail] = useSharedEmail();
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -77,7 +78,7 @@ export function AuthForm({ mode, google, googleError }: { mode: 'login' | 'regis
           </button>
         </div>
       </Field>
-      <Button type="submit" size="lg" pending={pending && 'Memeriksa…'} className="mt-1 w-full">{isRegister ? 'Daftar' : 'Masuk'}</Button>
+      <Button data-move="submit" type="submit" size="lg" pending={pending && 'Memeriksa…'} className="mt-1 w-full">{isRegister ? 'Daftar' : 'Masuk'}</Button>
       {errors.form && <FieldError>{errors.form}</FieldError>}
       {google && <GoogleButton error={googleError} disabled={pending} />}
     </form>

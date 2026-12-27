@@ -9,6 +9,8 @@ Aplikasi manajemen project dan task tim: siapa mengerjakan apa, sudah sampai man
 - **Masuk** dengan email dan password, atau dengan Google.
 - **Dokumentasi API** yang bisa langsung dicoba di `/api-docs`.
 
+**[Laporan pengujian](laporan/README.md)** berisi 115 screenshot: setiap halaman saat berhasil, ditolak, kosong, loading, dan error, di laptop dan HP.
+
 ## Daftar isi
 
 1. [Tampilan](#tampilan)
@@ -26,7 +28,7 @@ Aplikasi manajemen project dan task tim: siapa mengerjakan apa, sudah sampai man
 
 ## Tampilan
 
-Semua gambar memakai data dari seeder.
+Semua gambar memakai data dari seeder. Gambar lengkapnya ada di [laporan pengujian](laporan/README.md).
 
 **Halaman masuk**
 
@@ -463,6 +465,8 @@ Ujinya langsung ke service dan PostgreSQL, memakai database terpisah `otask_test
 - permintaan yang datang bersamaan
 - login Google, dengan jawaban Google tiruan
 - kelengkapan dokumentasi API
+
+Hasil tiap uji beserta screenshot-nya ada di [laporan pengujian](laporan/README.md).
 
 ## Batasan
 

@@ -5,7 +5,7 @@ import { FileIcon } from '@/components/file-icon';
 import { FilePicker } from '@/components/file-picker';
 import { Icon } from '@/components/icon';
 import { FolderIcon } from '@/components/status-folder';
-import { focusFirstError, TaskFields, type Person, type TaskErrors, type TaskValues } from '@/components/task-fields';
+import { clearErrors, focusFirstError, TaskFields, type Person, type TaskErrors, type TaskValues } from '@/components/task-fields';
 import { showToast } from '@/components/toast';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
@@ -124,7 +124,7 @@ function CreateTaskDialog({ projectId, members, userId, today, onClose, onCloseA
                   <ul className="border-t">{fileList}</ul>
                 </>
               ) : (
-                <TaskFields values={values} onChange={(change) => setValues({ ...values, ...change })} errors={errors} members={members} userId={userId} today={today}>
+                <TaskFields values={values} onChange={(change) => { setValues({ ...values, ...change }); setErrors(clearErrors(errors, change)); }} errors={errors} members={members} userId={userId} today={today}>
                   <div role="group" aria-labelledby="task-files" className="flex min-w-0 flex-col gap-1.5">
                     <span id="task-files" className="font-semibold">Lampiran <span className="font-medium text-muted-foreground">(opsional)</span></span>
                     <div className="rounded-md border-2 border-dashed border-input">

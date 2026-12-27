@@ -23,6 +23,11 @@ export function focusFirstError(errors: TaskErrors) {
   if (first) goToField(document.getElementById(FIELD_IDS[first]));
 }
 
+/** A message goes away as soon as its input changes. Submitting checks everything again. */
+export function clearErrors<T extends TaskErrors>(errors: T, change: Partial<TaskValues>): T {
+  return { ...errors, ...Object.fromEntries(Object.keys(change).map((key) => [key, undefined])) };
+}
+
 type Props = {
   values: TaskValues;
   onChange: (change: Partial<TaskValues>) => void;

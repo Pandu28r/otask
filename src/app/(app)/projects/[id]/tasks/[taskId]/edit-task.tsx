@@ -2,7 +2,7 @@
 
 import { FieldError } from '@/components/field';
 import { FolderIcon } from '@/components/status-folder';
-import { focusFirstError, TaskFields, type Person, type TaskErrors, type TaskValues } from '@/components/task-fields';
+import { clearErrors, focusFirstError, TaskFields, type Person, type TaskErrors, type TaskValues } from '@/components/task-fields';
 import { showToast } from '@/components/toast';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
@@ -73,7 +73,7 @@ export function EditTaskDialog({ task, status, members, userId, today, onClose, 
         <DialogContent typing tab="Ubah task" tone={status} width={920} aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
           <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
             <DialogBody className="md:px-7 md:pt-6.5 md:pb-6">
-              <TaskFields values={values} onChange={(change) => setValues({ ...values, ...change })} errors={errors} members={members} userId={userId} today={today} />
+              <TaskFields values={values} onChange={(change) => { setValues({ ...values, ...change }); setErrors(clearErrors(errors, change)); }} errors={errors} members={members} userId={userId} today={today} />
               {errors.form && <FieldError>{errors.form}</FieldError>}
             </DialogBody>
             <DialogFooter className="border-t py-3 md:px-7 md:py-4">

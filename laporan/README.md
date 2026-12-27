@@ -50,9 +50,9 @@ Screenshot setiap halaman dan setiap keadaannya: berhasil, ditolak, kosong, load
 | Form masuk<br><a href="gambar/akun-01-masuk.png"><img src="gambar/akun-01-masuk.png" alt="Form masuk"></a> | Dikirim kosong<br><a href="gambar/akun-04-masuk-kosong.png"><img src="gambar/akun-04-masuk-kosong.png" alt="Dikirim kosong"></a> |
 | Password salah. Pesannya tidak menyebut bagian mana yang salah<br><a href="gambar/akun-02-masuk-salah.png"><img src="gambar/akun-02-masuk-salah.png" alt="Password salah. Pesannya tidak menyebut bagian mana yang salah"></a> | Terlalu banyak percobaan, ditahan sementara (429)<br><a href="gambar/akun-03-terlalu-banyak.png"><img src="gambar/akun-03-terlalu-banyak.png" alt="Terlalu banyak percobaan, ditahan sementara (429)"></a> |
 | Loading saat memeriksa akun<br><a href="gambar/akun-05-memeriksa.png"><img src="gambar/akun-05-memeriksa.png" alt="Loading saat memeriksa akun"></a> | Koneksi putus saat masuk<br><a href="gambar/akun-06-koneksi-putus.png"><img src="gambar/akun-06-koneksi-putus.png" alt="Koneksi putus saat masuk"></a> |
-| Kredensial Google tidak diisi: tombol nonaktif, fitur lain tetap jalan<br><a href="gambar/akun-11-google-nonaktif.png"><img src="gambar/akun-11-google-nonaktif.png" alt="Kredensial Google tidak diisi: tombol nonaktif, fitur lain tetap jalan"></a> | Email Google sudah terdaftar dengan password<br><a href="gambar/akun-12-google-email-terpakai.png"><img src="gambar/akun-12-google-email-terpakai.png" alt="Email Google sudah terdaftar dengan password"></a> |
-| Masuk dengan Google dibatalkan<br><a href="gambar/akun-13-google-dibatalkan.png"><img src="gambar/akun-13-google-dibatalkan.png" alt="Masuk dengan Google dibatalkan"></a> | Menu akun Admin, ada Kelola user<br><a href="gambar/akun-14-menu-admin.png"><img src="gambar/akun-14-menu-admin.png" alt="Menu akun Admin, ada Kelola user"></a> |
-| Menu akun Member, tanpa Kelola user<br><a href="gambar/akun-15-menu-member.png"><img src="gambar/akun-15-menu-member.png" alt="Menu akun Member, tanpa Kelola user"></a> |  |
+| Tombol Google membuka halaman login Google asli untuk Otask<br><a href="gambar/akun-16-halaman-google.png"><img src="gambar/akun-16-halaman-google.png" alt="Tombol Google membuka halaman login Google asli untuk Otask"></a> | Kredensial Google tidak diisi: tombol nonaktif, fitur lain tetap jalan<br><a href="gambar/akun-11-google-nonaktif.png"><img src="gambar/akun-11-google-nonaktif.png" alt="Kredensial Google tidak diisi: tombol nonaktif, fitur lain tetap jalan"></a> |
+| Email Google sudah terdaftar dengan password<br><a href="gambar/akun-12-google-email-terpakai.png"><img src="gambar/akun-12-google-email-terpakai.png" alt="Email Google sudah terdaftar dengan password"></a> | Masuk dengan Google dibatalkan<br><a href="gambar/akun-13-google-dibatalkan.png"><img src="gambar/akun-13-google-dibatalkan.png" alt="Masuk dengan Google dibatalkan"></a> |
+| Menu akun Admin, ada Kelola user<br><a href="gambar/akun-14-menu-admin.png"><img src="gambar/akun-14-menu-admin.png" alt="Menu akun Admin, ada Kelola user"></a> | Menu akun Member, tanpa Kelola user<br><a href="gambar/akun-15-menu-member.png"><img src="gambar/akun-15-menu-member.png" alt="Menu akun Member, tanpa Kelola user"></a> |
 
 ## Dashboard dan project
 
@@ -223,4 +223,5 @@ Salinan bersih project dengan database kosong. Skrip ini sama dengan yang dipaka
 ## Batasan pengujian
 
 - Tampilan HP diuji lewat browser yang meniru layar HP, bukan di HP asli.
-- Pesan Google untuk email terpakai dan batal difoto dengan membuka alamat kembali dari Google beserta kode error-nya. Alur lengkapnya diperiksa di uji otomatis dengan jawaban Google tiruan.
+- Pesan Google untuk email terpakai dan batal difoto dengan membuka alamat kembali dari Google beserta kode error-nya.
+- Halaman login Google difoto dengan kredensial asli, sampai sebelum memasukkan akun. Alur sesudahnya diperiksa di uji otomatis dengan jawaban Google tiruan.

@@ -9,7 +9,7 @@ Aplikasi manajemen project dan task tim: siapa mengerjakan apa, sudah sampai man
 - **Masuk** dengan email dan password, atau dengan Google.
 - **Dokumentasi API** yang bisa langsung dicoba di `/api-docs`.
 
-**[Laporan pengujian](laporan/README.md)** berisi 115 screenshot: setiap halaman saat berhasil, ditolak, kosong, loading, dan error, di laptop dan HP.
+**[Laporan pengujian](laporan/README.md)** berisi 116 screenshot: setiap halaman saat berhasil, ditolak, kosong, loading, dan error, di laptop dan HP.
 
 ## Daftar isi
 

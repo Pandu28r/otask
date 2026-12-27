@@ -81,3 +81,18 @@ it('limits what sign-up stores when our form is skipped', async () => {
   expect(await db.user.findMany({ select: { name: true, image: true, role: true } })).toEqual([{ name: 'x'.repeat(100), image: null, role: 'MEMBER' }]);
   expect((await post('/update-user', { name: 'x'.repeat(1000) })).status).toBe(404);
 });
+
+it('repairs an empty or misleading name when our form is skipped', async () => {
+  const signUp = (name: string, email: string) => post('/sign-up/email', { name, email, password: 'rahasia-123' });
+  await signUp('   ', 'kosong@contoh.id');
+  await signUp('\u200b', 'samar@contoh.id');
+  await signUp('Andi\n\u202eAdmin', 'balik@contoh.id');
+  expect((await db.user.findMany({ orderBy: { email: 'asc' }, select: { name: true } })).map((u) => u.name)).toEqual(['Andi  Admin', 'kosong', 'samar']);
+});
+
+it('refuses a big body before Better Auth reads it', async () => {
+  const { POST } = await import('@/app/api/auth/[...all]/route');
+  const send = (password: string) => POST(new Request(`${BASE}/api/auth/sign-in/email`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE }, body: JSON.stringify({ email: 'a@contoh.id', password }) }));
+  expect((await send('x'.repeat(64 * 1024))).status).toBe(413);
+  expect((await send('salah-salah')).status).toBe(401);
+});

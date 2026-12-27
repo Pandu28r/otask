@@ -41,6 +41,34 @@ describe('route wrapper', () => {
     expect(await call(save, '{oops')).toMatchObject({ status: 422, body: { error: { code: 'INVALID_INPUT' } } });
   });
 
+  it('refuses a body over 64 KB, and survives very deep JSON', async () => {
+    const save = ({ request }: { request: Request }) => readBody(request, createProjectSchema);
+    expect(await call(save, JSON.stringify({ name: 'P', junk: 'x'.repeat(64 * 1024) }))).toMatchObject({ status: 413, body: { error: { code: 'BODY_TOO_BIG' } } });
+    expect((await call(save, '['.repeat(30_000) + ']'.repeat(30_000))).status).toBe(422);
+    expect((await call(save, JSON.stringify({ name: 'P', description: '\u{1F600}'.repeat(2500) }))).status).toBe(200);
+  });
+
+  it('refuses the character PostgreSQL cannot store, but not the text that looks like it', async () => {
+    const save = ({ request }: { request: Request }) => readBody(request, createProjectSchema);
+    expect((await call(save, JSON.stringify({ name: 'a\0b' }))).status).toBe(422);
+    expect(await call(save, JSON.stringify({ name: 'a\\u0000b' }))).toMatchObject({ status: 200, body: { name: 'a\\u0000b' } });
+    const handler = vi.fn();
+    const response = await route(handler)(new Request('http://x'), { params: Promise.resolve({ id: 'a\0b' }) as never });
+    expect(response.status).toBe(404);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('refuses changes sent by a page of another site or port', async () => {
+    vi.stubEnv('BETTER_AUTH_URL', 'https://otask.contoh.id');
+    const send = async (method: string, origin?: string) =>
+      (await route(async () => undefined)(new Request('http://localhost:3000/api', { method, headers: { host: 'localhost:3000', ...(origin && { origin }) } }), { params: Promise.resolve({}) })).status;
+    for (const origin of ['https://jahat.example', 'http://localhost:8080', 'null']) {
+      for (const method of ['POST', 'PATCH', 'DELETE']) expect(await send(method, origin)).toBe(403);
+    }
+    for (const origin of ['http://localhost:3000', 'https://otask.contoh.id', undefined]) expect(await send('POST', origin)).toBe(204);
+    vi.unstubAllEnvs();
+  });
+
   it('hides details of unexpected errors', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const result = await call(async () => { throw new Error('password=rahasia'); });
@@ -89,6 +117,15 @@ describe('schemas', () => {
     expect(createProjectSchema.safeParse({ name: 'P', description: at(5001) }).success).toBe(false);
     expect(createProjectSchema.parse({ name: 'P', description: ' ' })).toEqual({ name: 'P', description: null });
     expect(registerSchema.safeParse({ name: at(101), email: 'a@contoh.id', password: '12345678' }).error?.issues[0].message).toBe('Nama maksimal 100 karakter');
+  });
+
+  it('refuses text that only looks empty', () => {
+    const invisible = '\u200b\u2060 \u3164';
+    for (const field of ['title', 'description']) expect(createTaskSchema.safeParse({ ...task, [field]: invisible }).success).toBe(false);
+    expect(createProjectSchema.safeParse({ name: invisible }).success).toBe(false);
+    expect(createProjectSchema.parse({ name: 'P', description: invisible }).description).toBeNull();
+    expect(registerSchema.safeParse({ name: invisible, email: 'a@contoh.id', password: '12345678' }).success).toBe(false);
+    expect(createTaskSchema.parse({ ...task, title: '\u{1F468}\u200d\u{1F469}\u200d\u{1F467}' }).title).toBe('\u{1F468}\u200d\u{1F469}\u200d\u{1F467}');
   });
 
   it('uses the WIB date, also when UTC is still on the day before', () => {

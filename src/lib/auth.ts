@@ -3,6 +3,7 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
 import { emailField, MAX_NAME } from '@/schemas/auth';
+import { hasText } from '@/schemas/text';
 import { APIError } from 'better-auth/api';
 import { db } from './db';
 
@@ -26,10 +27,13 @@ export const auth = betterAuth({
     user: {
       create: {
         // Our form checks this too, but Better Auth's own endpoint can be called without it.
-        // A long name is cut, not refused, because a Google user cannot shorten it here.
+        // A wrong name is repaired, not refused, because a Google user cannot change it here: a long one is cut,
+        // an empty one becomes the part before the @. Line breaks and characters that turn the text around
+        // become spaces, so a name always reads the way it is stored.
         before: async (user) => {
           if (!emailField.safeParse(user.email).success) throw new APIError('BAD_REQUEST', { code: 'INVALID_EMAIL', message: 'Invalid email' });
-          return { data: { ...user, name: user.name.slice(0, MAX_NAME), image: null } }; // avatars are initials
+          const name = (user.name ?? '').replace(/[\p{Cc}\p{Bidi_Control}]/gu, ' ').trim().slice(0, MAX_NAME);
+          return { data: { ...user, name: hasText(name) ? name : user.email.split('@')[0], image: null } }; // avatars are initials
         },
       },
     },

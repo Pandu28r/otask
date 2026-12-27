@@ -18,7 +18,7 @@ const ERRORS = {
   403: 'Bisa membuka datanya, tapi tidak punya hak untuk aksi ini',
   404: 'Data tidak ada, atau bukan anggota project-nya',
   409: 'Bentrok dengan data yang ada atau dengan perubahan orang lain',
-  413: 'File lebih dari 2 MB',
+  413: 'File lebih dari 2 MB, atau isian lebih dari 64 KB',
   422: 'Isian atau perpindahan status tidak valid',
   429: 'Terlalu banyak percobaan',
 };
@@ -122,7 +122,7 @@ const file = { type: 'string', format: 'binary' };
 
 function describeOperation(path: string, op: Operation) {
   const [okStatus, okText] = op.ok;
-  const errors: ErrorCode[] = op.isPublic ? (op.errors ?? []) : [401, ...(op.errors ?? [])];
+  const errors: ErrorCode[] = [...(op.isPublic ? [] : [401 as const]), ...(op.body ? [413 as const] : []), ...(op.errors ?? [])];
   const errorSchema = { $ref: `#/components/schemas/${op.isPublic ? 'AuthError' : 'Error'}` };
   const parameters = [
     ...[...path.matchAll(/\{(\w+)\}/g)].map(([, name]) => ({ name, in: 'path', required: true, description: PARAM_HELP[name], schema: { type: 'string' } })),

@@ -354,7 +354,8 @@ Bukan anggota mendapat 404, bukan 403, supaya keberadaan project orang lain tida
 - **Akun.** Password di-hash dengan argon2id. Sesi disimpan di database, dan cookie-nya `HttpOnly` dan `SameSite=Lax`. Akun baru selalu Member, dan pendaftaran yang mencoba mengisi role sendiri ditolak.
 - **Hak akses.** Diperiksa di server untuk setiap halaman dan endpoint, bukan hanya disembunyikan di tampilan.
 - **File.** Jenisnya dikenali dari isi file, disimpan di luar folder publik, dan selalu dikirim sebagai unduhan.
-- **Isian.** Semua diperiksa di server. Panjangnya dibatasi: nama akun dan nama project 100 karakter, judul task 200, dan deskripsi 5.000.
+- **Isian.** Semua diperiksa di server. Panjangnya dibatasi: nama akun dan nama project 100 karakter, judul task 200, dan deskripsi 5.000. Satu kiriman JSON paling besar 64 KB, termasuk di endpoint masuk dan daftar.
+- **Permintaan dari situs lain.** Perubahan data yang dikirim halaman dari situs atau port lain ditolak dengan 403 (CSRF).
 - **Header.** Situs lain tidak bisa menampilkan Otask di dalam bingkai (`frame-ancestors 'none'`), dan browser tidak menebak jenis file (`nosniff`).
 
 ## API
@@ -387,7 +388,7 @@ Masuk ke aplikasi, lalu buka `/api-docs` atau pilih **Dokumentasi API** di menu 
 | 403 | Bisa membuka datanya, tapi tidak punya hak untuk aksi itu |
 | 404 | Tidak ada, atau bukan anggota project-nya |
 | 409 | Bentrok dengan data yang ada atau perubahan orang lain |
-| 413 | File lebih dari 2 MB |
+| 413 | File lebih dari 2 MB, atau isian lebih dari 64 KB |
 | 422 | Isian atau perpindahan status tidak valid |
 | 429 | Terlalu banyak percobaan masuk atau daftar, hanya di mode production |
 

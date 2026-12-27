@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hasText } from './text';
 
 export const MAX_NAME = 100;
 
@@ -15,7 +16,7 @@ export const loginSchema = z.object({
 });
 
 export const registerSchema = z.object({
-  name: z.string({ error: 'Isi nama dulu' }).trim().min(1, { error: 'Isi nama dulu' }).max(MAX_NAME, { error: `Nama maksimal ${MAX_NAME} karakter` }),
+  name: z.string({ error: 'Isi nama dulu' }).trim().min(1, { error: 'Isi nama dulu', abort: true }).max(MAX_NAME, { error: `Nama maksimal ${MAX_NAME} karakter` }).refine(hasText, { error: 'Isi nama dulu' }),
   email: emailField,
   password: z
     .string({ error: 'Isi password dulu' })

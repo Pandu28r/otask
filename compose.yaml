@@ -17,5 +17,41 @@ services:
       timeout: 3s
       retries: 20
 
+  # Creates the folders that app mounts volumes on. Docker would create them as root,
+  # and then npm install outside Docker could not write to them.
+  folders:
+    build: .
+    command: mkdir -p node_modules .next
+    volumes:
+      - .:/app
+
+  app:
+    build: .
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+      folders:
+        condition: service_completed_successfully
+    environment:
+      # Wins over .env, where the address is for running without Docker
+      DATABASE_URL: postgresql://otask:otask@db:5432/otask
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    volumes:
+      - .:/app
+      # Separate from the folders on the computer, so both ways of running can be used in turn
+      - node-modules:/app/node_modules
+      - next-cache:/app/.next
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/login').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 30s
+      retries: 10
+      # The first start installs every package
+      start_period: 10m
+
 volumes:
   db-data:
+  node-modules:
+  next-cache:

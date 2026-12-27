@@ -46,13 +46,53 @@ Semua gambar memakai data dari seeder.
 
 ## Menjalankan di komputer sendiri
 
-Butuh Git, Docker, dan Node.js 24 (atau 22.13 ke atas di versi 22).
+Ada dua cara. Hasilnya sama, jadi pilih salah satu.
 
-**1. Ambil kode dan pasang paketnya**
+| | Cara 1: dengan Docker | Cara 2: tanpa Docker |
+|---|---|---|
+| Yang harus terpasang | Git dan Docker | Git, Node.js 24 (atau 22.13 ke atas di versi 22), dan PostgreSQL 16 |
+| Paket npm, `.env`, dan tabel | Disiapkan otomatis | Disiapkan sendiri lewat perintah di bawah |
+
+Kedua cara dimulai dengan mengambil kodenya:
 
 ```bash
 git clone https://github.com/Pandu28r/otask.git
 cd otask
+```
+
+### Cara 1: dengan Docker
+
+**1. Jalankan database dan aplikasi**
+
+```bash
+docker compose up
+```
+
+Perintah ini membuat `.env` beserta kunci rahasianya, memasang paket npm, membuat tabel, lalu menjalankan aplikasi. Pertama kali butuh beberapa menit, dan selama memasang paket terminalnya diam. Tunggu sampai muncul tulisan `Ready`, dan biarkan terminalnya terbuka.
+
+**2. Isi data demo**, dari terminal kedua di folder yang sama:
+
+```bash
+docker compose exec app npx prisma db seed
+```
+
+**3. Buka http://localhost:3000**, lalu masuk dengan salah satu [akun demo](#akun-demo).
+
+Perintah lain yang berguna:
+
+| Perintah | Fungsi |
+|---|---|
+| `docker compose up -d` | Menjalankan di latar belakang |
+| `docker compose logs -f app` | Melihat log aplikasi |
+| `docker compose exec app npm test` | Menjalankan uji otomatis |
+| `docker compose restart app` | Memuat ulang setelah `.env` atau `package-lock.json` berubah |
+| `docker compose down` | Menghentikan semuanya. Data tetap tersimpan |
+
+### Cara 2: tanpa Docker
+
+**1. Pasang paket npm**
+
+```bash
 npm install
 ```
 
@@ -65,28 +105,45 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 Salin hasil perintah kedua ke `BETTER_AUTH_SECRET` di `.env`. Isian lain sudah bisa dipakai apa adanya.
 
-**3. Siapkan database**
+**3. Buat user dan database PostgreSQL**
 
-```bash
-docker compose up -d --wait   # PostgreSQL 16
-npx prisma migrate deploy     # membuat tabel
-npx prisma generate           # membuat Prisma Client
-npx prisma db seed            # mengisi data demo
+Buka `psql` sebagai superuser, misalnya dengan `sudo -u postgres psql` di Linux atau `psql -U postgres` di Windows dan macOS, lalu jalankan:
+
+```sql
+CREATE ROLE otask LOGIN PASSWORD 'otask';
+CREATE DATABASE otask OWNER otask;
+CREATE DATABASE otask_test OWNER otask;
 ```
 
-**4. Jalankan**
+`otask` dipakai aplikasi, `otask_test` hanya untuk uji otomatis. Belum punya PostgreSQL? Databasenya saja bisa lewat Docker dengan `docker compose up -d --wait db`, dan langkah ini dilewati.
+
+**4. Buat tabel dan isi data demo**
+
+```bash
+npx prisma generate         # membuat Prisma Client
+npx prisma migrate deploy   # membuat tabel
+npx prisma db seed          # mengisi data demo
+```
+
+**5. Jalankan**
 
 ```bash
 npm run dev
 ```
 
-Buka http://localhost:3000, lalu masuk dengan salah satu akun demo. Untuk mode production, ganti langkah ini dengan `npm run build` lalu `npm start`.
+Buka http://localhost:3000, lalu masuk dengan salah satu [akun demo](#akun-demo). Untuk mode production, ganti langkah ini dengan `npm run build` lalu `npm start`.
 
-**Kalau ada masalah**
+### Kalau ada masalah
 
-- **Port 5432 sudah dipakai:** aktifkan `DB_PORT=5433` di `.env`, ganti juga port di `DATABASE_URL`, lalu ulangi langkah 3.
-- **Memakai port aplikasi selain 3000:** sesuaikan `BETTER_AUTH_URL`.
-- **Login ditolak dengan "Terlalu banyak percobaan":** tunggu sekitar 10 detik.
+| Masalah | Solusi |
+|---|---|
+| Port 5432 sudah dipakai (database lewat Docker) | Isi `DB_PORT=5433` di `.env`. Untuk cara 2, ganti juga port di `DATABASE_URL` |
+| Port 3000 sudah dipakai, cara 1 | Isi `APP_PORT=3001` dan `BETTER_AUTH_URL="http://localhost:3001"` di `.env` |
+| Port 3000 sudah dipakai, cara 2 | Jalankan `npm run dev -- -p 3001` dan isi `BETTER_AUTH_URL="http://localhost:3001"` di `.env` |
+| Pindah dari satu cara ke cara lain | Hentikan dulu yang sedang jalan, karena keduanya memakai port 3000 |
+| Login ditolak dengan "Terlalu banyak percobaan" | Tunggu sekitar 10 detik |
+
+Kalau `.env` belum ada, buat dulu dengan `cp .env.example .env` sebelum mengubah isinya. Di cara 1, `BETTER_AUTH_SECRET` yang kosong tetap diisi otomatis.
 
 ## Akun demo
 
@@ -99,15 +156,16 @@ Password semua akun: `otask-demo`
 | Citra Lestari | `citra@contoh.id` | Member | Anggota kedua project |
 | Dewi Anggraini | `dewi@contoh.id` | Member | Anggota Website Katalog UMKM |
 
-Seeder juga membuat task di setiap status dan contoh lampiran. `npx prisma db seed` boleh dijalankan berulang: akun dan dua project demo kembali ke keadaan awal, data lain tidak disentuh.
+Seeder juga membuat task di setiap status dan contoh lampiran. Perintah seeder boleh dijalankan berulang: akun dan dua project demo kembali ke keadaan awal, data lain tidak disentuh.
 
 ## Isi `.env`
 
 | Nama | Wajib | Keterangan |
 |---|---|---|
-| `DATABASE_URL` | Ya | Alamat PostgreSQL. Nilai bawaannya cocok dengan `compose.yaml` |
-| `DB_PORT` | Tidak | Port PostgreSQL di komputer, kalau 5432 sudah dipakai |
-| `BETTER_AUTH_SECRET` | Ya | Kunci rahasia untuk cookie sesi dan enkripsi token Google |
+| `DATABASE_URL` | Ya | Alamat PostgreSQL. Nilai bawaannya untuk cara 2. Di cara 1, `compose.yaml` yang mengaturnya |
+| `DB_PORT` | Tidak | Port PostgreSQL dari Docker, kalau 5432 sudah dipakai |
+| `APP_PORT` | Tidak | Port aplikasi di cara 1, kalau 3000 sudah dipakai |
+| `BETTER_AUTH_SECRET` | Ya | Kunci rahasia untuk cookie sesi dan enkripsi token Google. Di cara 1 dibuat otomatis |
 | `BETTER_AUTH_URL` | Ya | Alamat aplikasi |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Tidak | Login Google. Kalau salah satunya kosong, tombolnya tampil tapi tidak aktif, dan fitur lain tetap jalan |
 | `UPLOAD_DIR` | Tidak | Folder privat untuk file lampiran, bawaannya `./storage` |
@@ -395,10 +453,11 @@ Masuk ke aplikasi, lalu buka `/api-docs` atau pilih **Dokumentasi API** di menu 
 ## Uji otomatis
 
 ```bash
-npm test
+npm test                           # tanpa Docker
+docker compose exec app npm test   # dengan Docker
 ```
 
-Ujinya langsung ke service dan PostgreSQL, memakai database terpisah `otask_test` yang dibuat bersama container. Database aplikasi tidak disentuh. Yang diuji:
+Ujinya langsung ke service dan PostgreSQL, memakai database terpisah `otask_test`. Database aplikasi tidak disentuh. Yang diuji:
 
 - lima aturan inti: perpindahan status, tenggat, assignee, unggah file, dan hak akses
 - permintaan yang datang bersamaan
